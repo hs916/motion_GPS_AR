@@ -395,7 +395,9 @@
           const fit = new THREE.Group();
           fit.scale.setScalar(o.modelSize / maxDimension);
           fit.position.y = o.lift;
+          
           fit.rotation.y = THREE.MathUtils.degToRad(90);
+          
           fit.add(model);
           content.add(fit);
 
