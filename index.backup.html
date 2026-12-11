@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>공원 AR</title>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.181.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.181.0/examples/jsm/",
+      "locar": "https://unpkg.com/locar@0.2.12/dist/locar.es.js"
+    }
+  }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #000;
+      overflow: hidden;
+      font-family: sans-serif;
+    }
+
+    /* z-index: LocAR 3D 캔버스가 999 이므로 화면 UI 는 그보다 크게 둡니다 */
+    #status {
+      position: fixed;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      padding: 10px 16px;
+      color: white;
+      background: #222c;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #playingBadge {
+      display: none;
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      padding: 6px 12px;
+      align-items: center;
+      gap: 6px;
+      border-radius: 16px;
+      background: rgba(20, 20, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #playingBadge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34c759;
+      box-shadow: 0 0 6px #34c759;
+    }
+
+    #startButton {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2000;
+      padding: 16px 26px;
+      border: 0;
+      border-radius: 12px;
+      background: white;
+      font-size: 17px;
+    }
+
+    /* 좌측 상단 iOS 스타일 미디어 컨트롤 (얇은 볼륨 조절 바 + 일시정지/재생 버튼) */
+    #mediaControls {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 14px;
+      z-index: 2000;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #volumeControl {
+      width: 34px;
+      padding: 10px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      border-radius: 17px;
+      background: rgba(28, 28, 32, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    #volumeTrack {
+      position: relative;
+      width: 24px;
+      height: 96px;
+      display: flex;
+      justify-content: center;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    #volumeRail {
+      position: relative;
+      width: 6px;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.26);
+      overflow: hidden;
+    }
+
+    #volumeFill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    #volumeMuteBtn {
+      width: 28px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #volumeMuteBtn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    #playPauseBtn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(28, 28, 32, 0.56);
+      color: rgba(255, 255, 255, 0.95);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #playPauseBtn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
+    #zoomControl {
+      width: 34px;
+      padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 17px;
+      background: rgba(28, 28, 32, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    #zoomControl button {
+      width: 30px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #zoomControl button:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+
+    #zoomLabel {
+      width: 100%;
+      padding: 2px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 10px;
+      font-weight: bold;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #controls {
+      position: fixed;
+      bottom: 25px;
+      left: 0;
+      right: 0;
+      z-index: 2000;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    #controls button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 20px;
+      background: #000;
+      color: white;
+      font-size: 13px;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    #controls button#testButton {
+      background: #fd6b3f;
+      font-weight: bold;
+    }
+
+    #controls button#testButton.active {
+      background: #2b7a3d;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="status">AR 준비 중...</div>
+  <div id="playingBadge"><span class="dot"></span><span>영상 재생 중</span></div>
+
+  <button id="startButton">카메라 시작</button>
+
+  <div id="mediaControls">
+    <div id="volumeControl" aria-label="볼륨 조절">
+      <div id="volumeTrack" role="slider" aria-label="볼륨" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div id="volumeRail">
+          <div id="volumeFill"></div>
+        </div>
+      </div>
+      <button id="volumeMuteBtn" type="button" aria-label="음소거 전환"></button>
+    </div>
+    <button id="playPauseBtn" type="button" aria-label="일시정지"></button>
+    <div id="zoomControl" aria-label="모니터 크기 조절">
+      <button id="zoomInBtn" type="button" aria-label="모니터 확대">+</button>
+      <div id="zoomLabel">1x</div>
+      <button id="zoomOutBtn" type="button" aria-label="모니터 축소">−</button>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="testButton">전방 5m 테스트</button>
+    <button id="reset">초기화</button>
+  </div>
+
+  <script type="module">
+
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import * as LocAR from "locar";
+
+    const status = document.getElementById("status");
+    const playingBadge = document.getElementById("playingBadge");
+    const startButton = document.getElementById("startButton");
+    const mediaControls = document.getElementById("mediaControls");
+    const volumeTrack = document.getElementById("volumeTrack");
+    const volumeFill = document.getElementById("volumeFill");
+    const volumeMuteBtn = document.getElementById("volumeMuteBtn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomLabel = document.getElementById("zoomLabel");
+    const testButton = document.getElementById("testButton");
+
+
+    // ▼▼▼ 이 오브젝트의 위치: GPS 측정 페이지에서 구한 평균 위도(lat), 경도(lng)를 넣으세요 ▼▼▼
+    const OBJECT_LAT = 36.8502854;
+    const OBJECT_LNG = 127.1516398;
+
+    // 설정 제일중요!!!!!!!
+    const cfg = {
+      modelFile: "./model.glb",  // 모델 변경시 여기!
+      videoFile: "./background.mp4", // 영상 변경시 여기!!!
+
+      modelSize: 7.0,       // 모델의 가장 긴 변을 이 길이(m)로 자동 맞춤 (마커 버전과 같은 방식)
+      eyeHeight: 1.4,       // 폰을 든 높이(m) 사람의 시선값!!! 
+      lift: 1,            // 바닥에서 오브젝트를 띄우는 높이(m). 0 이면 바닥에 닿는다!!! 피하자!!! 파묻힐 수 있음!
+
+      panelWidth: 3.0,      // 영상 가로 길이(m)
+      panelOffset: 1.2,     // 오브젝트와 같이 있을 때, 영상이 우측으로 표출되는 거리(m)
+
+      loadRadius: 30,       // 이 거리(m) 안이면 glb 불러오기
+      unloadRadius: 50,     // 이 거리(m) 밖이면 제거 (깜빡임 방지 여유)
+      videoRadius: 15,      // 이 거리(m) 안의 가장 가까운 오브젝트 1개만 영상 재생
+      testDistance: 5,      // 테스트 버튼 클릭 시 전방 표출 거리(m)
+
+      gpsMinAccuracy: 30,   // 오차가 이 값(m)보다 큰 GPS 값은 무시
+      gpsMinDistance: 2     // 거리(m) 미만 이동은 위치 갱신 안 함
+    };
+
+    const TEST_OBJECT_ID = "test-front";
+
+    let app = null;
+    let locar = null;
+    let arCamera = null;
+    let testAnchor = null;
+    let objects = [];
+    const active = new Map();   // id -> 화면에 올라간 오브젝트 정보
+    let user = null;            // LocAR 가 채택한 위치
+    let rawAccuracy = null;     // 필터 전 GPS 오차 (화면 표시용)
+    let started = false;
+    let starting = false;
+
+    const gltfLoader = new GLTFLoader();
+
+    const videoState = {
+      id: null,
+      video: null,
+      texture: null,
+      plane: null,
+      sourceNode: null,
+      gainNode: null
+    };
+    let audioCtx = null;
+    let volumeLevel = 1.0;          // 기본 볼륨 100%
+    let lastNonZeroVolume = 1.0;
+    let isMuted = false;            // 기본 소리 켜짐
+    let isVideoPaused = false;      // 사용자가 직접 일시정지했는지 여부
+    let pendingAudioUnlock = false;
+
+    const MONITOR_MIN_SCALE = 1.0;  // 현재 크기 최소 (1배)
+    const MONITOR_MAX_SCALE = 3.0;  // 최대 3배
+    const MONITOR_SCALE_STEP = 0.5;
+    let monitorScale = MONITOR_MIN_SCALE;
+
+    const animationClock = new THREE.Clock();
+
+    const camWorld = new THREE.Vector3();
+    const camForward = new THREE.Vector3();
+    const objWorld = new THREE.Vector3();
+
+
+    // 유틸
+    function num(v) {
+      if (v === null || v === undefined || v === "") return NaN;
+      return Number(v);
+    }
+
+    function distanceM(lat1, lng1, lat2, lng2) {
+      const R = 6371000, rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function disposeObject(root) {
+      root.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            Object.keys(m).forEach((k) => {
+              if (m[k] && m[k].isTexture) m[k].dispose();
+            });
+            m.dispose();
+          });
+        }
+      });
+    }
+
+    // 상단 상태 표시
+    function renderStatus() {
+      const parts = [];
+
+      if (rawAccuracy === null) {
+        parts.push("GPS 찾는 중...");
+      } else {
+        parts.push("GPS 오차 " + rawAccuracy.toFixed(1) + "m" +
+                   (rawAccuracy > cfg.gpsMinAccuracy ? " (기준 초과)" : ""));
+      }
+
+      let nearest = null;
+      objects.forEach((o) => {
+        if (o.d !== undefined && (!nearest || o.d < nearest.d)) nearest = o;
+      });
+      if (nearest) parts.push("오브젝트 " + nearest.d.toFixed(1) + "m");
+
+      let missing = 0;
+      let gpsActiveCount = 0;
+      active.forEach((e) => {
+        if (e.fail.model || e.fail.video) missing++;
+        if (!e.testMode) gpsActiveCount++;
+      });
+
+      if (active.has(TEST_OBJECT_ID)) {
+        parts.push("테스트 전방 " + cfg.testDistance + "m" + (missing ? " 파일 오류" : ""));
+      } else {
+        parts.push("표시 " + gpsActiveCount + "/" + objects.length + (missing ? " 파일 없음" : ""));
+      }
+
+      status.textContent = parts.join(" · ");
+    }
+
+
+    // 영상 (기본 모던 모니터/TV 3D 오브젝트)
+    function createVideoTV(texture, w, h) {
+      const tvGroup = new THREE.Group();
+      const u = w / 3.0; // panelWidth 기준 비례 스케일
+
+      const bezelSide = 0.09 * u;
+      const bezelTop = 0.09 * u;
+      const bezelBottom = 0.16 * u;
+      const bodyDepth = 0.16 * u;
+      const bezelDepth = 0.03 * u;
+      const backDepth = 0.07 * u;
+
+      const standH = 0.06 * u;
+      const standD = 0.55 * u;
+      const neckH = 0.28 * u;
+      const neckD = 0.16 * u;
+
+      const outerW = w + bezelSide * 2;
+      const outerH = h + bezelTop + bezelBottom;
+      const bodyBottomY = standH + neckH;
+      const bodyCenterY = bodyBottomY + outerH / 2;
+      const screenCenterY = bodyBottomY + bezelBottom + h / 2;
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x1c1f26,
+        roughness: 0.5,
+        metalness: 0.25
+      });
+      const backMat = new THREE.MeshStandardMaterial({
+        color: 0x111318,
+        roughness: 0.75,
+        metalness: 0.15
+      });
+      const standMat = new THREE.MeshStandardMaterial({
+        color: 0x2d323c,
+        roughness: 0.35,
+        metalness: 0.6
+      });
+
+      // 모니터 메인 본체
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW, outerH, bodyDepth),
+        bodyMat
+      );
+      body.position.set(0, bodyCenterY, 0);
+      tvGroup.add(body);
+
+      // 후면 돌출 하우징
+      const backHousing = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW * 0.78, outerH * 0.72, backDepth),
+        backMat
+      );
+      backHousing.position.set(0, bodyCenterY - outerH * 0.04, -(bodyDepth / 2 + backDepth / 2));
+      tvGroup.add(backHousing);
+
+      // 전면 입체 베젤 (상/하/좌/우 4면으로 화면을 감쌈)
+      const bezelZ = bodyDepth / 2 + bezelDepth / 2;
+
+      const topBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW, bezelTop, bezelDepth),
+        bodyMat
+      );
+      topBezel.position.set(0, bodyBottomY + bezelBottom + h + bezelTop / 2, bezelZ);
+      tvGroup.add(topBezel);
+
+      const bottomBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW, bezelBottom, bezelDepth),
+        bodyMat
+      );
+      bottomBezel.position.set(0, bodyBottomY + bezelBottom / 2, bezelZ);
+      tvGroup.add(bottomBezel);
+
+      const leftBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(bezelSide, h, bezelDepth),
+        bodyMat
+      );
+      leftBezel.position.set(-(w / 2 + bezelSide / 2), screenCenterY, bezelZ);
+      tvGroup.add(leftBezel);
+
+      const rightBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(bezelSide, h, bezelDepth),
+        bodyMat
+      );
+      rightBezel.position.set(w / 2 + bezelSide / 2, screenCenterY, bezelZ);
+      tvGroup.add(rightBezel);
+
+      // 영상 화면 (전면 베젤 안쪽에 살짝 들어가게 배치)
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: texture, side: THREE.FrontSide })
+      );
+      screen.position.set(0, screenCenterY, bodyDepth / 2 + 0.004 * u);
+      tvGroup.add(screen);
+
+      // 하단 우측 전원 LED 표시등
+      const led = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055 * u, 0.022 * u, 0.008 * u),
+        new THREE.MeshBasicMaterial({ color: 0x38e56b })
+      );
+      led.position.set(
+        outerW / 2 - 0.16 * u,
+        bodyBottomY + bezelBottom / 2,
+        bodyDepth / 2 + bezelDepth + 0.004 * u
+      );
+      tvGroup.add(led);
+
+      // 스탠드 기둥
+      const neck = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW * 0.14, neckH + 0.04 * u, neckD),
+        standMat
+      );
+      neck.position.set(0, standH + (neckH + 0.04 * u) / 2, -0.02 * u);
+      tvGroup.add(neck);
+
+      // 스탠드 받침대 (로컬 y = 0 이 받침대 바닥)
+      const basePlate = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW * 0.48, standH, standD),
+        standMat
+      );
+      basePlate.position.set(0, standH / 2, 0);
+      tvGroup.add(basePlate);
+
+      return tvGroup;
+    }
+
+    function getPlayPauseIconSvg(paused) {
+      if (paused) {
+        return `<svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.5v13l11-6.5-11-6.5z"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="5" width="4.2" height="14" rx="1.2"/>
+        <rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/>
+      </svg>`;
+    }
+
+    function updatePlayPauseUI() {
+      const hasVideo = Boolean(videoState.video);
+      const paused = hasVideo ? videoState.video.paused : true;
+      const isPlaying = hasVideo && !paused && !videoState.video.ended;
+      playPauseBtn.innerHTML = getPlayPauseIconSvg(paused);
+      playPauseBtn.setAttribute("aria-label", paused ? "재생" : "일시정지");
+      playingBadge.style.display = isPlaying ? "flex" : "none";
+    }
+
+    function updateZoomUI() {
+      const label = Number.isInteger(monitorScale)
+        ? monitorScale + "x"
+        : monitorScale.toFixed(1) + "x";
+      zoomLabel.textContent = label;
+      zoomInBtn.disabled = monitorScale >= MONITOR_MAX_SCALE - 1e-6;
+      zoomOutBtn.disabled = monitorScale <= MONITOR_MIN_SCALE + 1e-6;
+    }
+
+    function setMonitorScale(nextScale) {
+      monitorScale = Math.min(MONITOR_MAX_SCALE, Math.max(MONITOR_MIN_SCALE, Math.round(nextScale * 10) / 10));
+      active.forEach((e) => layoutPanels(e));
+      updateZoomUI();
+    }
+
+    function getSpeakerIconSvg(effectiveVol) {
+      if (effectiveVol <= 0) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+          <line x1="16" y1="9" x2="21" y2="15"/>
+          <line x1="21" y1="9" x2="16" y2="15"/>
+        </svg>`;
+      }
+      if (effectiveVol < 0.5) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+          <path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+        <path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4"/>
+        <path d="M18.6 5.8a8.5 8.5 0 0 1 0 12.4"/>
+      </svg>`;
+    }
+
+    function updateVolumeUI() {
+      const effectiveVol = isMuted ? 0 : volumeLevel;
+      const pct = Math.round(effectiveVol * 100);
+      volumeFill.style.height = pct + "%";
+      volumeTrack.setAttribute("aria-valuenow", String(pct));
+      volumeMuteBtn.innerHTML = getSpeakerIconSvg(effectiveVol);
+      volumeMuteBtn.setAttribute("aria-label", effectiveVol <= 0 ? "음소거 해제" : "음소거");
+    }
+
+    function ensureAudioGraph(video) {
+      if (!video || videoState.sourceNode) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try {
+        if (!audioCtx) audioCtx = new Ctx();
+        const source = audioCtx.createMediaElementSource(video);
+        const gain = audioCtx.createGain();
+        source.connect(gain);
+        gain.connect(audioCtx.destination);
+        videoState.sourceNode = source;
+        videoState.gainNode = gain;
+      } catch (e) {
+        console.log("오디오 그래프 초기화 건너뜀:", e);
+      }
+    }
+
+    function resumeAudioContextIfNeeded() {
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function applyAudioState() {
+      const effectiveVol = isMuted ? 0 : volumeLevel;
+      if (videoState.video) {
+        if (videoState.gainNode) {
+          videoState.video.volume = 1.0;
+          videoState.video.muted = effectiveVol <= 0;
+          videoState.gainNode.gain.value = effectiveVol;
+        } else {
+          videoState.video.muted = effectiveVol <= 0;
+          videoState.video.volume = effectiveVol;
+        }
+      }
+      updateVolumeUI();
+    }
+
+    function unlockAudioOnFirstGesture() {
+      if (pendingAudioUnlock) return;
+      pendingAudioUnlock = true;
+      const onGesture = () => {
+        pendingAudioUnlock = false;
+        if (!videoState.video || isVideoPaused) return;
+        ensureAudioGraph(videoState.video);
+        resumeAudioContextIfNeeded();
+        applyAudioState();
+        videoState.video.play().catch(() => {});
+      };
+      window.addEventListener("pointerdown", onGesture, { once: true });
+    }
+
+    function tryPlayVideo(video) {
+      if (!video || videoState.video !== video || isVideoPaused) return;
+      applyAudioState();
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // 사용자 제스처 없이 GPS로 자동 시작되어 소리 자동재생이 차단된 경우,
+          // 우선 음소거로 영상을 재생하고 첫 화면 터치 시 자동으로 소리를 켭니다.
+          if (videoState.video !== video || isVideoPaused) return;
+          video.muted = true;
+          if (videoState.gainNode) videoState.gainNode.gain.value = 0;
+          volumeFill.style.height = "0%";
+          volumeTrack.setAttribute("aria-valuenow", "0");
+          volumeMuteBtn.innerHTML = getSpeakerIconSvg(0);
+          video.play().catch((err) => console.log("영상 재생 오류:", err));
+          unlockAudioOnFirstGesture();
+        });
+      }
+    }
+
+    function clearVideo() {
+      if (videoState.sourceNode) {
+        try { videoState.sourceNode.disconnect(); } catch (e) {}
+      }
+      if (videoState.gainNode) {
+        try { videoState.gainNode.disconnect(); } catch (e) {}
+      }
+      if (videoState.video) {
+        videoState.video.pause();
+        videoState.video.removeAttribute("src");
+        videoState.video.load();
+      }
+      if (videoState.plane) {
+        if (videoState.plane.parent) videoState.plane.parent.remove(videoState.plane);
+        disposeObject(videoState.plane);
+      }
+      if (videoState.texture) videoState.texture.dispose();
+
+      const entry = active.get(videoState.id);
+      if (entry) {
+        entry.videoPlane = null;
+        layoutPanels(entry);
+      }
+
+      videoState.id = null;
+      videoState.video = null;
+      videoState.texture = null;
+      videoState.plane = null;
+      videoState.sourceNode = null;
+      videoState.gainNode = null;
+      isVideoPaused = false;
+      monitorScale = MONITOR_MIN_SCALE;
+      mediaControls.style.display = "none";
+      updatePlayPauseUI();
+      updateZoomUI();
+    }
+
+    function startVideo(entry, fromUserGesture = false) {
+      if (videoState.id === entry.o.id) return;
+      clearVideo();
+
+      const video = document.createElement("video");
+      video.crossOrigin = "anonymous";
+      video.src = cfg.videoFile;
+      video.loop = true;
+      video.muted = isMuted || volumeLevel <= 0; // 기본 소리 켜짐 (100%)
+      video.volume = isMuted ? 0 : volumeLevel;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
+
+      videoState.id = entry.o.id;
+      videoState.video = video;
+      isVideoPaused = false;
+
+      video.addEventListener("play", updatePlayPauseUI);
+      video.addEventListener("playing", updatePlayPauseUI);
+      video.addEventListener("pause", updatePlayPauseUI);
+      video.addEventListener("ended", updatePlayPauseUI);
+
+      mediaControls.style.display = "flex";
+      updateVolumeUI();
+      updatePlayPauseUI();
+      updateZoomUI();
+
+      if (fromUserGesture) {
+        ensureAudioGraph(video);
+        resumeAudioContextIfNeeded();
+      }
+
+      video.addEventListener("loadedmetadata", () => {
+        if (videoState.video !== video) return;
+        if (!video.videoWidth || !video.videoHeight) {
+          entry.fail.video = true;
+          clearVideo();
+          renderStatus();
+          return;
+        }
+
+        const texture = new THREE.VideoTexture(video);
+        texture.colorSpace = THREE.SRGBColorSpace;
+
+        const w = cfg.panelWidth;
+        const h = w * video.videoHeight / video.videoWidth;
+
+        const tvObject = createVideoTV(texture, w, h);
+
+        entry.videoPlane = tvObject;
+        entry.videoH = h;
+        entry.panels.add(tvObject);
+        layoutPanels(entry);
+
+        videoState.texture = texture;
+        videoState.plane = tvObject;
+
+        tryPlayVideo(video);
+      });
+
+      video.addEventListener("error", () => {
+        if (videoState.video !== video) return;
+        entry.fail.video = true;      // 영상 없음: 건너뜀
+        clearVideo();
+        renderStatus();
+      });
+
+      video.load();
+      if (fromUserGesture) {
+        tryPlayVideo(video);
+      }
+    }
+
+    function setVolumeFromPointer(clientY) {
+      const rect = volumeTrack.getBoundingClientRect();
+      if (!rect.height) return;
+      const ratio = Math.min(1, Math.max(0, (rect.bottom - clientY) / rect.height));
+      volumeLevel = ratio;
+      if (ratio <= 0.005) {
+        volumeLevel = 0;
+        isMuted = true;
+      } else {
+        lastNonZeroVolume = ratio;
+        isMuted = false;
+      }
+      if (videoState.video) {
+        ensureAudioGraph(videoState.video);
+        resumeAudioContextIfNeeded();
+      }
+      applyAudioState();
+      if (videoState.video && videoState.video.paused && !isVideoPaused) {
+        videoState.video.play().catch(() => {});
+      }
+    }
+
+    let draggingVolume = false;
+    volumeTrack.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      draggingVolume = true;
+      if (volumeTrack.setPointerCapture) {
+        try { volumeTrack.setPointerCapture(ev.pointerId); } catch (e) {}
+      }
+      setVolumeFromPointer(ev.clientY);
+    });
+
+    volumeTrack.addEventListener("pointermove", (ev) => {
+      if (!draggingVolume) return;
+      ev.preventDefault();
+      setVolumeFromPointer(ev.clientY);
+    });
+
+    const stopVolumeDrag = (ev) => {
+      if (!draggingVolume) return;
+      draggingVolume = false;
+      if (volumeTrack.releasePointerCapture) {
+        try { volumeTrack.releasePointerCapture(ev.pointerId); } catch (e) {}
+      }
+    };
+    volumeTrack.addEventListener("pointerup", stopVolumeDrag);
+    volumeTrack.addEventListener("pointercancel", stopVolumeDrag);
+
+    volumeMuteBtn.addEventListener("click", () => {
+      if (isMuted || volumeLevel <= 0) {
+        isMuted = false;
+        if (volumeLevel <= 0) volumeLevel = lastNonZeroVolume || 1.0;
+      } else {
+        isMuted = true;
+      }
+      if (videoState.video) {
+        ensureAudioGraph(videoState.video);
+        resumeAudioContextIfNeeded();
+      }
+      applyAudioState();
+      if (videoState.video && videoState.video.paused && !isVideoPaused) {
+        videoState.video.play().catch(() => {});
+      }
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (!videoState.video) return;
+      if (videoState.video.paused) {
+        isVideoPaused = false;
+        ensureAudioGraph(videoState.video);
+        resumeAudioContextIfNeeded();
+        applyAudioState();
+        videoState.video.play().catch((err) => console.log("영상 재생 오류:", err));
+      } else {
+        isVideoPaused = true;
+        videoState.video.pause();
+      }
+      updatePlayPauseUI();
+    });
+
+    zoomInBtn.addEventListener("click", () => {
+      setMonitorScale(monitorScale + MONITOR_SCALE_STEP);
+    });
+
+    zoomOutBtn.addEventListener("click", () => {
+      setMonitorScale(monitorScale - MONITOR_SCALE_STEP);
+    });
+
+    updateVolumeUI();
+    updatePlayPauseUI();
+    updateZoomUI();
+
+    function updateVideoTarget(fromUserGesture = false) {
+      const testEntry = active.get(TEST_OBJECT_ID);
+      if (testEntry && !testEntry.fail.video) {
+        startVideo(testEntry, fromUserGesture);
+        return;
+      }
+
+      let best = null;
+      active.forEach((e) => {
+        if (e.o.d <= cfg.videoRadius && !e.fail.video && (!best || e.o.d < best.o.d)) best = e;
+      });
+
+      const cur = videoState.id !== null ? active.get(videoState.id) : null;
+
+      if (cur && cur.o.d <= cfg.videoRadius + 5 && !cur.fail.video) {
+        if (best && best !== cur && best.o.d < cur.o.d - 3) startVideo(best, fromUserGesture);
+        return;
+      }
+
+      if (best) startVideo(best, fromUserGesture);
+      else clearVideo();
+    }
+
+
+    function layoutPanels(e) {
+      const base = e.o.lift;
+      const gap = 0.5;
+      const monitorBaseOuterW = cfg.panelWidth * 1.06; // 화면 가로 + 좌우 베젤
+      const monitorHalfW = (monitorBaseOuterW * monitorScale) / 2;
+
+      let monitorX = 0;
+      if (e.hasModel && e.videoPlane) {
+        // 1배일 때는 우측(panelOffset)에 배치하고, 3배 확대 시 시야 중앙 쪽으로 자연스럽게 이동
+        const t = (monitorScale - MONITOR_MIN_SCALE) / (MONITOR_MAX_SCALE - MONITOR_MIN_SCALE);
+        monitorX = cfg.panelOffset * (1 - t);
+      } else if (e.hasModel) {
+        monitorX = cfg.panelOffset;
+      }
+
+      if (e.videoPlane) {
+        e.videoPlane.scale.setScalar(monitorScale);
+        e.videoPlane.position.set(monitorX, base, 0);
+      }
+
+      if (e.modelFit) {
+        const modelHalfW = e.modelHalfW || 1.9;
+        // 3D 모델이 모니터 좌측 바깥으로 자동 이격되어 영상을 가리지 않음
+        const modelX = e.videoPlane
+          ? (monitorX - monitorHalfW - gap - modelHalfW)
+          : 0;
+        e.modelFit.position.set(modelX, base, 0);
+      }
+    }
+
+    function addEntry(o, testMode = false) {
+      const root = new THREE.Group();
+      const content = new THREE.Group();
+      content.position.y = -cfg.eyeHeight;
+      root.add(content);
+
+      const panels = new THREE.Group();
+      content.add(panels);
+
+      const entry = {
+        o, root, content, panels,
+        modelFit: null, modelHalfW: 0,
+        videoPlane: null, videoH: 0,
+        hasModel: false,
+        testMode,
+        mixer: null,
+        disposed: false,
+        fail: { model: false, video: false }
+      };
+
+      if (testMode) {
+        const cam = arCamera || (app && app.camera);
+        if (!cam || !testAnchor) {
+          status.textContent = "AR 카메라 준비 후 다시 눌러 주세요";
+          return false;
+        }
+
+        cam.getWorldPosition(camWorld);
+        cam.getWorldDirection(camForward);
+        camForward.y = 0;
+        if (camForward.lengthSq() < 1e-4) {
+          camForward.set(0, 0, -1);
+        } else {
+          camForward.normalize();
+        }
+
+        testAnchor.position.copy(camWorld);
+        root.position.copy(camForward).multiplyScalar(cfg.testDistance);
+        testAnchor.add(root);
+
+        o.d = cfg.testDistance;
+      } else {
+        locar.add(root, o.lng, o.lat, 0);
+      }
+
+      active.set(o.id, entry);
+
+      // 3D 모델
+      gltfLoader.load(
+        cfg.modelFile,
+        (gltf) => {
+          if (entry.disposed) { disposeObject(gltf.scene); return; }
+
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          const maxDimension = Math.max(size.x, size.y, size.z);
+          if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
+            entry.fail.model = true;
+            renderStatus();
+            return;
+          }
+
+          model.position.set(-center.x, -box.min.y, -center.z);
+
+          const scale = o.modelSize / maxDimension;
+          const fit = new THREE.Group();
+          fit.scale.setScalar(scale);
+          fit.position.y = o.lift;
+          fit.rotation.y = THREE.MathUtils.degToRad(90);
+
+          fit.add(model);
+          panels.add(fit);
+
+          // GLB 내장 애니메이션 자동 무한 반복 재생
+          if (gltf.animations && gltf.animations.length > 0) {
+            entry.mixer = new THREE.AnimationMixer(model);
+            gltf.animations.forEach((clip) => {
+              const action = entry.mixer.clipAction(clip);
+              action.setLoop(THREE.LoopRepeat, Infinity);
+              action.play();
+            });
+          }
+
+          entry.modelFit = fit;
+          entry.modelHalfW = (Math.max(size.x, size.z) * scale) / 2;
+          entry.hasModel = true;
+          layoutPanels(entry);
+          renderStatus();
+        },
+        undefined,
+        () => {
+          entry.fail.model = true;
+          renderStatus();
+        }
+      );
+
+      return true;
+    }
+
+    function removeEntry(id) {
+      const e = active.get(id);
+      if (!e) return;
+
+      e.disposed = true;
+      if (videoState.id === id) clearVideo();
+
+      if (e.mixer) {
+        e.mixer.stopAllAction();
+        e.mixer = null;
+      }
+
+      if (e.root.parent) e.root.parent.remove(e.root);
+      disposeObject(e.root);
+      active.delete(id);
+    }
+
+    function updateTestButton() {
+      const on = active.has(TEST_OBJECT_ID);
+      testButton.textContent = on ? "테스트 종료" : "전방 " + cfg.testDistance + "m 테스트";
+      testButton.classList.toggle("active", on);
+    }
+
+    function toggleTestObject() {
+      if (!started || !app) {
+        status.textContent = "AR 카메라가 준비된 뒤 눌러 주세요";
+        return;
+      }
+
+      if (active.has(TEST_OBJECT_ID)) {
+        removeEntry(TEST_OBJECT_ID);
+        updateVideoTarget();
+        updateTestButton();
+        renderStatus();
+        return;
+      }
+
+      const testObject = {
+        id: TEST_OBJECT_ID,
+        lat: user ? user.lat : OBJECT_LAT,
+        lng: user ? user.lng : OBJECT_LNG,
+        lift: cfg.lift,
+        modelSize: cfg.modelSize,
+        d: cfg.testDistance
+      };
+
+      if (addEntry(testObject, true)) {
+        updateVideoTarget(true);
+        updateTestButton();
+        renderStatus();
+      }
+    }
+
+    function refresh() {
+      if (!user) return;
+
+      objects.forEach((o) => {
+        o.d = distanceM(user.lat, user.lng, o.lat, o.lng);
+
+        if (active.has(o.id)) {
+          if (o.d > cfg.unloadRadius) removeEntry(o.id);
+        } else if (o.d <= cfg.loadRadius) {
+          addEntry(o);
+        }
+      });
+
+      updateVideoTarget();
+      renderStatus();
+    }
+
+
+    // 이 페이지의 오브젝트 1개 준비 (위치는 위쪽 OBJECT_LAT, OBJECT_LNG)
+    function setupObject() {
+      const lat = num(OBJECT_LAT), lng = num(OBJECT_LNG);
+      if (!isFinite(lat) || !isFinite(lng)) {
+        throw new Error("index.html 위쪽의 OBJECT_LAT, OBJECT_LNG 에 좌표를 넣어 주세요");
+      }
+
+      objects = [{
+        id: 1,
+        lat, lng,
+        lift: cfg.lift,
+        modelSize: cfg.modelSize
+      }];
+    }
+
+
+    // 카메라 + GPS 시작
+    async function startAR() {
+
+      if (started || starting) return;
+
+      starting = true;
+
+      status.textContent = "카메라 권한 확인 중...";
+      startButton.style.display = "none";
+
+      try {
+
+        if (!("geolocation" in navigator)) {
+          throw new Error("이 브라우저는 위치 기능을 지원하지 않습니다");
+        }
+
+        setupObject();
+
+        app = new LocAR.App({
+          cameraOptions: { hFov: 80, near: 0.1, far: 1000 },
+          gpsOptions: {
+            gpsMinAccuracy: cfg.gpsMinAccuracy,
+            gpsMinDistance: cfg.gpsMinDistance
+          },
+          deviceOrientationOptions: { enabled: true, enablePermissionDialog: true }
+        });
+
+        // 조명
+        app.scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.5));
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
+        directionalLight.position.set(1, 2, 3);
+        app.scene.add(directionalLight);
+
+        // 테스트 오브젝트용 기준 그룹 (카메라 위치만 추적해 GPS 갱신 시에도 전방 5m 유지)
+        testAnchor = new THREE.Group();
+        app.scene.add(testAnchor);
+
+        // GLB 애니메이션 갱신 및 영상 모니터가 사용자 쪽을 바라보게 회전
+        app.scene.onBeforeRender = (renderer, scene, camera) => {
+          const delta = Math.min(animationClock.getDelta(), 0.1);
+          arCamera = camera;
+          camera.getWorldPosition(camWorld);
+          if (testAnchor) {
+            testAnchor.position.copy(camWorld);
+            testAnchor.updateMatrixWorld(true);
+          }
+          active.forEach((e) => {
+            if (e.mixer) {
+              e.mixer.update(delta);
+            }
+            e.root.getWorldPosition(objWorld);
+            e.panels.rotation.y = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
+            e.panels.updateMatrixWorld(true);
+          });
+        };
+
+        locar = await app.start();
+
+        locar.on("gpsupdate", (ev) => {
+          const c = ev.position.coords;
+          user = { lat: c.latitude, lng: c.longitude, acc: c.accuracy };
+          refresh();
+        });
+
+        locar.on("gpserror", (e) => {
+          status.textContent = "위치 오류: " + (e.message || e.code);
+        });
+
+        await locar.startGps();
+
+        // 필터 전 GPS 오차 (LocAR 는 기준을 통과한 값만 알려주므로 따로 받음)
+        navigator.geolocation.watchPosition(
+          (pos) => { rawAccuracy = pos.coords.accuracy; renderStatus(); },
+          () => {},
+          { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
+        );
+
+        started = true;
+        starting = false;
+
+        renderStatus();
+
+      } catch (error) {
+
+        console.error("AR 시작 오류:", error);
+
+        starting = false;
+
+        status.textContent = (error && (error.message || error.code)) || "카메라를 시작할 수 없습니다";
+        startButton.style.display = "block";
+
+      }
+
+    }
+
+    startAR();
+
+    // 실패했을 때 다시 시작
+    startButton.addEventListener("click", () => location.reload());
+
+
+    // 테스트 버튼 (GPS 위치 진입 없이 전방 5m에 모델 + 영상 표출)
+    testButton.addEventListener("click", toggleTestObject);
+
+    // 초기화
+    document.getElementById("reset").addEventListener("click", () => location.reload());
+
+  </script>
+</body>
+</html>
+
+<!-- deploy test -->

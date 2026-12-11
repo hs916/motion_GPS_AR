@@ -27,20 +27,242 @@
       font-family: sans-serif;
     }
 
+    /* 카메라 전체 공포 노이즈 필터 (AR 캔버스 위, UI 버튼 아래) */
+    #horrorFilter {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1500;
+      pointer-events: none;
+    }
+
+    /* 900프레임 시청자 화면 손상 필터 (모든 UI 위에 겹쳐 표시, 터치는 통과) */
+    #screenDamageFilter {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2500;
+      pointer-events: none;
+    }
+
     /* z-index: LocAR 3D 캔버스가 999 이므로 화면 UI 는 그보다 크게 둡니다 */
-    #status {
+    #topStack {
       position: fixed;
       top: 15px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 2000;
-      padding: 10px 16px;
-      color: white;
-      background: #222c;
-      border-radius: 20px;
-      font-size: 13px;
-      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
       pointer-events: none;
+    }
+
+    #status {
+      padding: 9px 15px;
+      color: white;
+      background: rgba(24, 24, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+
+    #navArrowWrap {
+      display: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(253, 107, 63, 0.22);
+      border: 1px solid rgba(253, 107, 63, 0.65);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #navArrow {
+      width: 14px;
+      height: 14px;
+      display: block;
+      color: #ff855c;
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    #navDirText {
+      display: none;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffd4c4;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    #gpsWarning {
+      display: none;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: rgba(185, 38, 38, 0.86);
+      border: 1px solid rgba(255, 160, 160, 0.35);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+      pointer-events: none;
+    }
+
+    /* 상단 중앙 재생 컨트롤 바 (5초 뒤로 / 일시정지·재생 / 5초 앞으로) */
+    #topPlaybackBar {
+      display: none;
+      padding: 4px 8px;
+      align-items: center;
+      gap: 6px;
+      border-radius: 22px;
+      background: rgba(24, 24, 28, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: auto;
+    }
+
+    #topPlaybackBar button {
+      width: 34px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #topPlaybackBar button:active {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    #topPlaybackBar button#playPauseBtn {
+      width: 36px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+    }
+
+    #topPlaybackBar svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    #topPlaybackBar #playPauseBtn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    #replayButton {
+      display: none;
+      padding: 8px 16px;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      background: rgba(253, 107, 63, 0.92);
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      touch-action: manipulation;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    #replayButton svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    /* 현재 위치 AR 재생 확인 모달 */
+    #fallbackModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(0, 0, 0, 0.56);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #fallbackDialog {
+      width: 100%;
+      max-width: 300px;
+      padding: 20px 18px 16px;
+      border-radius: 20px;
+      background: rgba(28, 28, 34, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+      color: #fff;
+      text-align: center;
+    }
+
+    #fallbackMessage {
+      margin: 0 0 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      font-weight: 600;
+      white-space: pre-line;
+      word-break: keep-all;
+    }
+
+    #fallbackActions {
+      display: flex;
+      gap: 10px;
+    }
+
+    #fallbackActions button {
+      flex: 1;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #fallbackCancelBtn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    #fallbackConfirmBtn {
+      background: #fd6b3f;
+      color: #fff;
     }
 
     #startButton {
@@ -57,21 +279,130 @@
       font-size: 17px;
     }
 
-    #soundButton {
+    /* 좌측 상단 iOS 스타일 미디어 컨트롤 (얇은 볼륨 조절 바 + 일시정지/재생 버튼) */
+    #mediaControls {
       display: none;
       position: fixed;
-      top: 60px;
-      left: 50%;
-      transform: translateX(-50%);
+      top: 64px;
+      left: 14px;
       z-index: 2000;
-      padding: 10px 18px;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #volumeControl {
+      width: 34px;
+      padding: 10px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      border-radius: 17px;
+      background: rgba(28, 28, 32, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    #volumeTrack {
+      position: relative;
+      width: 24px;
+      height: 96px;
+      display: flex;
+      justify-content: center;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    #volumeRail {
+      position: relative;
+      width: 6px;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.26);
+      overflow: hidden;
+    }
+
+    #volumeFill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    #volumeMuteBtn {
+      width: 28px;
+      height: 24px;
+      padding: 0;
       border: 0;
-      border-radius: 20px;
-      background: white;
-      color: #222;
-      font-size: 14px;
-      font-weight: bold;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #volumeMuteBtn svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    #zoomControl {
+      width: 34px;
+      padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 17px;
+      background: rgba(28, 28, 32, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    #zoomControl button {
+      width: 30px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    #zoomControl button:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+
+    #zoomLabel {
+      width: 100%;
+      padding: 2px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 10px;
+      font-weight: bold;
+      text-align: center;
+      pointer-events: none;
     }
 
     #controls {
@@ -95,17 +426,187 @@
       white-space: nowrap;
       touch-action: manipulation;
     }
+
+    #controls button#testButton {
+      background: #fd6b3f;
+      font-weight: bold;
+    }
+
+    #controls button#testButton.active {
+      background: #2b7a3d;
+    }
+
+    /* 영상 화면 이탈 시 상하좌우 회전 방향 안내 화살표 */
+    .dir-guide {
+      display: none;
+      position: fixed;
+      z-index: 1990;
+      padding: 8px 12px;
+      align-items: center;
+      gap: 6px;
+      border-radius: 22px;
+      background: rgba(20, 20, 24, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .dir-guide svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      color: #fd6b3f;
+    }
+
+    #dirUp {
+      top: 104px;
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: column;
+      gap: 2px;
+      animation: nudgeUp 1s ease-in-out infinite;
+    }
+
+    #dirDown {
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      flex-direction: column-reverse;
+      gap: 2px;
+      animation: nudgeDown 1s ease-in-out infinite;
+    }
+
+    #dirLeft {
+      top: 58%;
+      left: 14px;
+      transform: translateY(-50%);
+      animation: nudgeLeft 1s ease-in-out infinite;
+    }
+
+    #dirRight {
+      top: 58%;
+      right: 14px;
+      transform: translateY(-50%);
+      animation: nudgeRight 1s ease-in-out infinite;
+    }
+
+    @keyframes nudgeUp {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -6px); }
+    }
+
+    @keyframes nudgeDown {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 6px); }
+    }
+
+    @keyframes nudgeLeft {
+      0%, 100% { transform: translate(0, -50%); }
+      50% { transform: translate(-6px, -50%); }
+    }
+
+    @keyframes nudgeRight {
+      0%, 100% { transform: translate(0, -50%); }
+      50% { transform: translate(6px, -50%); }
+    }
   </style>
 </head>
 
 <body>
 
-  <div id="status">AR 준비 중...</div>
+  <canvas id="horrorFilter" aria-hidden="true"></canvas>
+  <canvas id="screenDamageFilter" aria-hidden="true"></canvas>
+
+  <div id="topStack">
+    <div id="status">
+      <span id="navArrowWrap" aria-hidden="true">
+        <svg id="navArrow" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L4.5 20.5l7.5-3.8 7.5 3.8L12 2z"/>
+        </svg>
+      </span>
+      <span id="statusText">AR 준비 중...</span>
+      <span id="navDirText"></span>
+    </div>
+    <div id="gpsWarning">GPS 오차 범위가 높아요</div>
+    <div id="topPlaybackBar" aria-label="영상 재생 컨트롤">
+      <button id="seekBackBtn" type="button" aria-label="5초 뒤로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.6 12.2a8.4 8.4 0 1 0 2.45-5.95L3.6 8.7"/>
+          <path d="M3.6 4.1v4.6h4.6"/>
+          <text x="12" y="15.3" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.6" font-weight="700" font-family="sans-serif">5</text>
+        </svg>
+      </button>
+      <button id="playPauseBtn" type="button" aria-label="일시정지"></button>
+      <button id="seekForwardBtn" type="button" aria-label="5초 앞으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.4 12.2a8.4 8.4 0 1 1-2.45-5.95L20.4 8.7"/>
+          <path d="M20.4 4.1v4.6h-4.6"/>
+          <text x="12" y="15.3" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.6" font-weight="700" font-family="sans-serif">5</text>
+        </svg>
+      </button>
+    </div>
+    <button id="replayButton" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+        <path d="M3 3v5h5"/>
+      </svg>
+      <span>다시 재생하기</span>
+    </button>
+  </div>
+
+  <div id="fallbackModal" role="dialog" aria-modal="true" aria-labelledby="fallbackMessage">
+    <div id="fallbackDialog">
+      <p id="fallbackMessage">이 곳에서 AR을 재생할까요?</p>
+      <div id="fallbackActions">
+        <button id="fallbackCancelBtn" type="button">취소</button>
+        <button id="fallbackConfirmBtn" type="button">재생 시작</button>
+      </div>
+    </div>
+  </div>
 
   <button id="startButton">카메라 시작</button>
-  <button id="soundButton">소리 켜기</button>
+
+  <div id="mediaControls">
+    <div id="volumeControl" aria-label="볼륨 조절">
+      <div id="volumeTrack" role="slider" aria-label="볼륨" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div id="volumeRail">
+          <div id="volumeFill"></div>
+        </div>
+      </div>
+      <button id="volumeMuteBtn" type="button" aria-label="음소거 전환"></button>
+    </div>
+    <div id="zoomControl" aria-label="모니터 크기 조절">
+      <button id="zoomInBtn" type="button" aria-label="모니터 확대">+</button>
+      <div id="zoomLabel">1x</div>
+      <button id="zoomOutBtn" type="button" aria-label="모니터 축소">−</button>
+    </div>
+  </div>
+
+  <div id="dirUp" class="dir-guide" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+    <span>위로 회전</span>
+  </div>
+  <div id="dirDown" class="dir-guide" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    <span>아래로 회전</span>
+  </div>
+  <div id="dirLeft" class="dir-guide" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    <span>왼쪽</span>
+  </div>
+  <div id="dirRight" class="dir-guide" aria-hidden="true">
+    <span>오른쪽</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+  </div>
 
   <div id="controls">
+    <button id="testButton">위치를 찾을 수 없어요</button>
     <button id="reset">초기화</button>
   </div>
 
@@ -116,8 +617,39 @@
     import * as LocAR from "locar";
 
     const status = document.getElementById("status");
+    const statusText = document.getElementById("statusText");
+    const navArrowWrap = document.getElementById("navArrowWrap");
+    const navArrow = document.getElementById("navArrow");
+    const navDirText = document.getElementById("navDirText");
+    const gpsWarning = document.getElementById("gpsWarning");
+    const horrorFilter = document.getElementById("horrorFilter");
+    const horrorCtx = horrorFilter.getContext("2d");
+    const screenDamageFilter = document.getElementById("screenDamageFilter");
+    const screenDamageCtx = screenDamageFilter.getContext("2d");
+    const topPlaybackBar = document.getElementById("topPlaybackBar");
+    const seekBackBtn = document.getElementById("seekBackBtn");
+    const seekForwardBtn = document.getElementById("seekForwardBtn");
+    const replayButton = document.getElementById("replayButton");
+    const fallbackModal = document.getElementById("fallbackModal");
+    const fallbackMessage = document.getElementById("fallbackMessage");
+    const fallbackCancelBtn = document.getElementById("fallbackCancelBtn");
+    const fallbackConfirmBtn = document.getElementById("fallbackConfirmBtn");
     const startButton = document.getElementById("startButton");
-    const soundButton = document.getElementById("soundButton");
+    const mediaControls = document.getElementById("mediaControls");
+    const volumeTrack = document.getElementById("volumeTrack");
+    const volumeFill = document.getElementById("volumeFill");
+    const volumeMuteBtn = document.getElementById("volumeMuteBtn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomLabel = document.getElementById("zoomLabel");
+    const testButton = document.getElementById("testButton");
+    const dirGuides = {
+      up: document.getElementById("dirUp"),
+      down: document.getElementById("dirDown"),
+      left: document.getElementById("dirLeft"),
+      right: document.getElementById("dirRight")
+    };
 
 
     // ▼▼▼ 이 오브젝트의 위치: GPS 측정 페이지에서 구한 평균 위도(lat), 경도(lng)를 넣으세요 ▼▼▼
@@ -127,42 +659,152 @@
     // 설정 제일중요!!!!!!!
     const cfg = {
       modelFile: "./model.glb",  // 모델 변경시 여기!
-      imageFile: "./background.jpg", // 이미지 변경시 여기!
       videoFile: "./background.mp4", // 영상 변경시 여기!!!
 
       modelSize: 7.0,       // 모델의 가장 긴 변을 이 길이(m)로 자동 맞춤 (마커 버전과 같은 방식)
       eyeHeight: 1.4,       // 폰을 든 높이(m) 사람의 시선값!!! 
       lift: 1,            // 바닥에서 오브젝트를 띄우는 높이(m). 0 이면 바닥에 닿는다!!! 피하자!!! 파묻힐 수 있음!
 
-      panelWidth: 3.0,      // 이미지/영상 가로 길이(m)
-      panelGap: 1,       // 영상과 이미지 사이 간격(m)
-      panelOffset: 1.2,     // 오브젝트와 같이 있을 때, 이미지와 영상이 우측으로 표출되는 거리(m)
+      panelWidth: 6.0,      // 영상 가로 기본 길이(m, 기존 대비 2배 크기)
+      panelOffset: 1.2,     // 오브젝트와 같이 있을 때, 영상이 우측으로 표출되는 거리(m)
 
-      loadRadius: 30,       // 이 거리(m) 안이면 glb/이미지 불러오기
+      loadRadius: 30,       // 이 거리(m) 안이면 glb 불러오기
       unloadRadius: 50,     // 이 거리(m) 밖이면 제거 (깜빡임 방지 여유)
       videoRadius: 15,      // 이 거리(m) 안의 가장 가까운 오브젝트 1개만 영상 재생
+      testDistance: 5,      // 테스트 버튼 클릭 시 전방 표출 거리(m)
 
       gpsMinAccuracy: 30,   // 오차가 이 값(m)보다 큰 GPS 값은 무시
       gpsMinDistance: 2     // 거리(m) 미만 이동은 위치 갱신 안 함
     };
 
+    const TEST_OBJECT_ID = "test-front";
+
     let app = null;
     let locar = null;
+    let arCamera = null;
+    let arRenderer = null;
+    let testAnchor = null;
+    let floorNavGroup = null;
+    let floorNavChevrons = [];
+    let floorNavYawInit = false;
     let objects = [];
     const active = new Map();   // id -> 화면에 올라간 오브젝트 정보
     let user = null;            // LocAR 가 채택한 위치
-    let rawAccuracy = null;     // 필터 전 GPS 오차 (화면 표시용)
+    let rawUser = null;         // 필터 전 최신 GPS 위치 (거리/방향 안내용)
+    let rawAccuracy = null;     // 필터 전 GPS 오차 (30m 이상 경고 표시용)
+    let lastNavArrowDeg = null;
+    let lastNavDirLabel = "";
     let started = false;
     let starting = false;
 
     const gltfLoader = new GLTFLoader();
-    const textureLoader = new THREE.TextureLoader();
 
-    const videoState = { id: null, video: null, texture: null, plane: null };
-    let soundEnabled = false;
+    const videoState = {
+      id: null,
+      video: null,
+      texture: null,
+      plane: null,
+      screenMesh: null,
+      shakeGroup: null,
+      crackOverlay: null,
+      pauseOverlay: null,
+      noSignalOverlay: null,
+      noSignalCanvas: null,
+      noSignalCtx: null,
+      noSignalTexture: null,
+      noiseAccum: 0,
+      sourceNode: null,
+      gainNode: null
+    };
+    let audioCtx = null;
+    let volumeLevel = 1.0;          // 기본 볼륨 100%
+    let lastNonZeroVolume = 1.0;
+    let isMuted = false;            // 기본 소리 켜짐
+    let isVideoPaused = false;      // 사용자가 직접 일시정지했는지 여부
+    let isVideoEnded = false;       // 영상 재생 완료(NO SIGNAL) 상태 여부
+    let pendingAudioUnlock = false;
+
+    const MONITOR_MIN_SCALE = 0.5;     // 새 기본 크기(2배) 기준 최소 0.5배
+    const MONITOR_DEFAULT_SCALE = 1.0; // 기본 1배
+    const MONITOR_MAX_SCALE = 3.0;     // 최대 3배
+    const MONITOR_SCALE_STEP = 0.5;
+    let monitorScale = MONITOR_DEFAULT_SCALE;
+
+    // 3D 모델(bass_white) 커스텀 셰이더 Bulge / Bend 설정 (960프레임 = 32초 @ 30fps)
+    const DEFORM_CFG = {
+      totalFrames: 960,
+      fps: 30,
+      startFrame: 600,
+      endFrame: 900,
+      bulgeMax: 0.28,           // 바디 숨쉬기 최대 팽창(+28%)
+      bendMaxAngle: 0.65,       // 헤드가 시청자 쪽으로 휘는 최대 각도(rad, 약 37도)
+      bodyCenter: new THREE.Vector3(-12.0, 211.0, -11.0), // bass_white 로컬 기준 기타 바디 중심
+      bodyHalfH: 185.0,         // 바디 절반 높이 (Y: 26 ~ 396)
+      bendStartY: 320.0,        // 넥 시작 부근부터 휘어짐 시작
+      bendLength: 500.0         // Y=320 ~ Y=820(헤드 끝)
+    };
+
+    // 공포 영화 / 현실 균열 스타일 카메라 노이즈 필터 설정 (추후 강도/간격/구간 수정 시 여기만 변경)
+    const HORROR_FILTER_CFG = {
+      enabled: true,
+      totalFrames: 960,
+      fps: 30,
+      startFrame: 600,          // 노이즈 시작 프레임 (20초)
+      burstEndFrame: 900,       // 간헐적 지지직(버스트) 종료 프레임 (900~960은 기본 노이즈만)
+      endFrame: 960,            // 노이즈 종료 프레임 (32초)
+      fadeInFrames: 15,         // 시작 시 부드러운 페이드인 프레임 수
+      baseOpacity: 0.22,        // 600~960 구간 기본 초미세 노이즈 투명도
+      burstOpacity: 0.44,       // 600~900 구간 간헐적 현실 글리치(버스트) 시 투명도 (영상 시야 유지)
+      burstMinGapSec: 0.75,     // 지지직 간격 최소(초)
+      burstMaxGapSec: 2.2,      // 지지직 간격 최대(초)
+      burstMinDurSec: 0.07,     // 한 번 지지직거리는 최소 시간(초)
+      burstMaxDurSec: 0.22,     // 한 번 지지직거리는 최대 시간(초)
+      vignetteAlpha: 0.62,      // 화면 가장자리 어두운 비네트 강도
+      vignetteBreathCycleSec: 4.0, // 비네팅 숨쉬기 주기(초, 천천히 중앙으로 확장 후 복귀)
+      vignetteOuterInnerRatio: 0.44, // 바깥쪽 상태일 때 투명 중심 반경 비율
+      vignetteTightInnerRatio: 0.20, // 중앙으로 조여들었을 때 투명 중심 반경 비율
+      hitFrame: 900,            // 치명타(붉은 비네팅 + 혈관) 발동 프레임 (30초)
+      hitDurationSec: 1.5,      // 치명타 효과 부드러운 소멸 지속 시간(초)
+      hitOpacity: 0.90,         // 치명타 최대 강도
+      noiseFps: 60              // 60fps 고속 갱신
+    };
+
+    const horrorState = {
+      active: false,
+      accum: 0,
+      burstTimeLeft: 0,
+      nextBurstIn: 0.5,
+      basePatterns: null,
+      burstPatterns: null,
+      vignetteGrad: null,
+      bloodOverlayCanvas: null,
+      tileSize: 256
+    };
+
+    const screenDamageState = {
+      active: false,
+      accum: 0,
+      baseCanvas: null,
+      lines: null
+    };
+
+    const animationClock = new THREE.Clock();
 
     const camWorld = new THREE.Vector3();
+    const camForward = new THREE.Vector3();
     const objWorld = new THREE.Vector3();
+    const guideWorld = new THREE.Vector3();
+    const guideView = new THREE.Vector3();
+    const guideNdc = new THREE.Vector3();
+    let currentGuideDir = null;
+
+    // 카메라 센서 계단 현상 제거용 보간 상태 (SLERP / LERP)
+    const rawCamQuat = new THREE.Quaternion();
+    const smoothedCamQuat = new THREE.Quaternion();
+    const rawCamPos = new THREE.Vector3();
+    const smoothedCamPos = new THREE.Vector3();
+    let camSmoothInit = false;
+    let camSavedForRestore = false;
 
 
     // 유틸
@@ -177,6 +819,154 @@
       const a = Math.sin(dLat / 2) ** 2 +
                 Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
       return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function bearingDeg(lat1, lng1, lat2, lng2) {
+      const rad = Math.PI / 180;
+      const y = Math.sin((lng2 - lng1) * rad) * Math.cos(lat2 * rad);
+      const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) -
+                Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos((lng2 - lng1) * rad);
+      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
+    function getNavDirectionLabel(relDeg) {
+      const a = Math.abs(relDeg);
+      if (a <= 22.5) return "직진";
+      if (a > 157.5) return "뒤쪽";
+      if (relDeg > 0) {
+        if (relDeg <= 67.5) return "우측 전방";
+        if (relDeg <= 112.5) return "우측";
+        return "우측 후방";
+      }
+      if (relDeg >= -67.5) return "좌측 전방";
+      if (relDeg >= -112.5) return "좌측";
+      return "좌측 후방";
+    }
+
+    function getNearestTargetInfo() {
+      const loc = user || rawUser;
+      if (!loc || !objects.length) return null;
+      let nearest = null;
+      objects.forEach((o) => {
+        const d = distanceM(loc.lat, loc.lng, o.lat, o.lng);
+        if (!nearest || d < nearest.d) {
+          nearest = { o, d, bearing: bearingDeg(loc.lat, loc.lng, o.lat, o.lng) };
+        }
+      });
+      return nearest;
+    }
+
+    function isGuidanceHiddenForPlayback() {
+      // 영상이 활성화되어 재생(또는 일시정지 탐색) 중일 때는 안내 UI 숨김, 재생 종료 시 다시 표시
+      return Boolean(videoState.video && !isVideoEnded && !videoState.video.ended);
+    }
+
+    // 바닥 면 AR 방향 안내 (간결한 3연속 전진 쉐브론 화살표)
+    function createFloorNavGuide() {
+      const group = new THREE.Group();
+      group.position.set(0, -cfg.eyeHeight + 0.05, 0);
+      group.visible = false;
+
+      // -Z(전방)를 가리키는 깔끔한 쉐브론 모양 생성 (XY 평면에서 -Y가 아닌 +Y로 그린 뒤 X축 -90도 회전 -> -Z 방향)
+      const shape = new THREE.Shape();
+      const halfW = 0.46;
+      const tipY = 0.34;
+      const thick = 0.16;
+      shape.moveTo(0, tipY);
+      shape.lineTo(halfW, -0.10);
+      shape.lineTo(halfW - thick * 0.85, -0.10 - thick * 0.85);
+      shape.lineTo(0, tipY - thick * 1.45);
+      shape.lineTo(-(halfW - thick * 0.85), -0.10 - thick * 0.85);
+      shape.lineTo(-halfW, -0.10);
+      shape.closePath();
+
+      const geom = new THREE.ShapeGeometry(shape);
+      geom.rotateX(-Math.PI / 2); // 바닥(XZ 평면)에 눕히고 +Y 꼭짓점이 -Z(전방)를 향하게 함
+
+      const chevrons = [];
+      const zOffsets = [-2.2, -3.15, -4.1];
+      zOffsets.forEach((zPos, idx) => {
+        const mat = new THREE.MeshBasicMaterial({
+          color: 0xff7849,
+          transparent: true,
+          opacity: 0.75,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          toneMapped: false
+        });
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.position.set(0, 0, zPos);
+        mesh.scale.setScalar(0.92 + idx * 0.08);
+        mesh.renderOrder = 5;
+        group.add(mesh);
+        chevrons.push({ mesh, mat, idx });
+      });
+
+      return { group, chevrons };
+    }
+
+    function updateFloorNavGuide(dt) {
+      if (!floorNavGroup) return;
+
+      const info = isGuidanceHiddenForPlayback() ? null : getNearestTargetInfo();
+      if (!info) {
+        if (floorNavGroup.visible) floorNavGroup.visible = false;
+        return;
+      }
+
+      floorNavGroup.visible = true;
+
+      // LocAR 좌표계(-Z = 북 0도, +X = 동 90도)에서 목표 방위각을 향하도록 바닥 회전
+      const targetYaw = -THREE.MathUtils.degToRad(info.bearing);
+      if (!floorNavYawInit) {
+        floorNavGroup.rotation.y = targetYaw;
+        floorNavYawInit = true;
+      } else {
+        floorNavGroup.rotation.y = dampAngle(floorNavGroup.rotation.y, targetYaw, 10, dt);
+      }
+
+      // 가까운 화살표에서 먼 화살표 쪽으로 흐르는 은은한 전진 파동 애니메이션
+      const now = performance.now() * 0.001;
+      floorNavChevrons.forEach(({ mat, idx }) => {
+        const phase = (now * 2.4 - idx * 0.55) % (Math.PI * 2);
+        const wave = 0.5 + 0.5 * Math.sin(phase);
+        mat.opacity = 0.22 + wave * 0.70;
+      });
+
+      floorNavGroup.updateMatrixWorld(true);
+    }
+
+    function updateNavArrow(camera) {
+      if (isGuidanceHiddenForPlayback()) return;
+      const info = getNearestTargetInfo();
+      if (!info || !camera) {
+        if (navArrowWrap.style.display !== "none") navArrowWrap.style.display = "none";
+        if (navDirText.style.display !== "none") navDirText.style.display = "none";
+        return;
+      }
+
+      camera.getWorldDirection(camForward);
+      camForward.y = 0;
+      if (camForward.lengthSq() < 1e-4) return;
+      camForward.normalize();
+
+      // LocAR 좌표계: -Z = 북(0도), +X = 동(90도)
+      const headingDeg = (Math.atan2(camForward.x, -camForward.z) * 180 / Math.PI + 360) % 360;
+      const relDeg = ((info.bearing - headingDeg + 540) % 360) - 180;
+      const roundedDeg = Math.round(relDeg);
+
+      if (navArrowWrap.style.display !== "flex") navArrowWrap.style.display = "flex";
+      if (lastNavArrowDeg === null || Math.abs(roundedDeg - lastNavArrowDeg) >= 1) {
+        lastNavArrowDeg = roundedDeg;
+        navArrow.style.transform = `rotate(${roundedDeg}deg)`;
+      }
+
+      const label = getNavDirectionLabel(relDeg);
+      if (navDirText.style.display !== "inline-block") navDirText.style.display = "inline-block";
+      if (lastNavDirLabel !== label) {
+        lastNavDirLabel = label;
+        navDirText.textContent = label;
+      }
     }
 
     function disposeObject(root) {
@@ -194,35 +984,1355 @@
       });
     }
 
-    // 상단 상태 표시
-    function renderStatus() {
-      const parts = [];
+    function getTargetAnisotropy() {
+      if (arRenderer && arRenderer.capabilities) {
+        return Math.min(arRenderer.capabilities.getMaxAnisotropy(), 4);
+      }
+      return 4;
+    }
 
-      if (rawAccuracy === null) {
-        parts.push("GPS 찾는 중...");
-      } else {
-        parts.push("GPS 오차 " + rawAccuracy.toFixed(1) + "m" +
-                   (rawAccuracy > cfg.gpsMinAccuracy ? " (기준 초과)" : ""));
+    function syncRendererResolution(renderer) {
+      if (!renderer || !renderer.domElement) return;
+      // 모바일에서 3x DPR은 GPU 픽셀 부하가 과도해 프레임 드롭을 유발하므로 2x Retina로 최적화
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (renderer.getPixelRatio() !== dpr) {
+        renderer.setPixelRatio(dpr);
+      }
+      const canvas = renderer.domElement;
+      const cssW = canvas.clientWidth || window.innerWidth;
+      const cssH = canvas.clientHeight || window.innerHeight;
+      if (!cssW || !cssH) return;
+
+      const maxTex = (renderer.capabilities && renderer.capabilities.maxTextureSize) || 4096;
+      const targetW = Math.min(Math.floor(cssW * dpr), maxTex);
+      const targetH = Math.min(Math.floor(cssH * dpr), maxTex);
+
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        renderer.setSize(cssW, cssH, false);
+      }
+    }
+
+    function dampAngle(current, target, lambda, dt) {
+      let diff = ((target - current + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      return current + diff * (1 - Math.exp(-lambda * dt));
+    }
+
+    function applyTextureSharpness(root) {
+      const aniso = getTargetAnisotropy();
+      root.traverse((child) => {
+        if (!child.isMesh || !child.material) return;
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach((m) => {
+          ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap"].forEach((k) => {
+            if (m[k] && m[k].isTexture) {
+              m[k].anisotropy = aniso;
+              m[k].needsUpdate = true;
+            }
+          });
+        });
+      });
+    }
+
+    function setOffscreenGuideDir(dir) {
+      if (currentGuideDir === dir) return;
+      currentGuideDir = dir;
+      Object.keys(dirGuides).forEach((k) => {
+        dirGuides[k].style.display = k === dir ? "flex" : "none";
+      });
+    }
+
+    function updateOffscreenGuide(camera) {
+      if (!videoState.screenMesh || !camera) {
+        setOffscreenGuideDir(null);
+        return;
       }
 
-      let nearest = null;
-      objects.forEach((o) => {
-        if (o.d !== undefined && (!nearest || o.d < nearest.d)) nearest = o;
-      });
-      if (nearest) parts.push("오브젝트 " + nearest.d.toFixed(1) + "m");
+      videoState.screenMesh.getWorldPosition(guideWorld);
+      guideView.copy(guideWorld).applyMatrix4(camera.matrixWorldInverse);
+      guideNdc.copy(guideWorld).project(camera);
 
-      let missing = 0;
-      active.forEach((e) => {
-        if (e.fail.model || e.fail.image) missing++;
-      });
-      parts.push("표시 " + active.size + "/" + objects.length + (missing ? " 파일 없음" : ""));
+      // 카메라 정면 시야(화면) 안에 영상이 들어와 있으면 화살표 숨김
+      if (guideView.z < 0 && Math.abs(guideNdc.x) <= 1.02 && Math.abs(guideNdc.y) <= 1.02) {
+        setOffscreenGuideDir(null);
+        return;
+      }
 
-      status.textContent = parts.join(" · ");
+      let dir = null;
+      if (guideView.z < 0) {
+        // 카메라 앞쪽이지만 화면 밖인 경우: 가로/세로 이탈 정도가 큰 방향 안내
+        if (Math.abs(guideNdc.x) >= Math.abs(guideNdc.y)) {
+          dir = guideNdc.x > 0 ? "right" : "left";
+        } else {
+          dir = guideNdc.y > 0 ? "up" : "down";
+        }
+      } else {
+        // 카메라 뒤쪽에 있는 경우: 좌/우 회전을 우선 안내 (거의 머리 위/발 아래일 때만 상/하)
+        if (Math.abs(guideView.y) > Math.abs(guideView.x) * 2.0 && Math.abs(guideView.y) > guideView.z) {
+          dir = guideView.y > 0 ? "up" : "down";
+        } else {
+          dir = guideView.x >= 0 ? "right" : "left";
+        }
+      }
+
+      setOffscreenGuideDir(dir);
+    }
+
+    function resetHorrorFilter() {
+      if (horrorState.active) {
+        horrorState.active = false;
+        horrorFilter.style.display = "none";
+      }
+      horrorState.accum = 0;
+      horrorState.burstTimeLeft = 0;
+      horrorState.nextBurstIn = 0.5 + Math.random() * 0.8;
+    }
+
+    function buildFineNoiseTile(size, density, chromaticChance) {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(size, size);
+      const d = img.data;
+
+      for (let i = 0; i < d.length; i += 4) {
+        if (Math.random() > density) {
+          d[i + 3] = 0;
+          continue;
+        }
+        const v = (Math.random() * 255) | 0;
+        const cRoll = Math.random();
+        if (cRoll < chromaticChance) {
+          // 현실 신호 오류 느낌의 극미세 시안/크림슨 도트
+          if (Math.random() < 0.5) {
+            d[i] = 40; d[i + 1] = 235; d[i + 2] = 255;
+          } else {
+            d[i] = 255; d[i + 1] = 35; d[i + 2] = 75;
+          }
+          d[i + 3] = 175 + ((Math.random() * 75) | 0);
+        } else {
+          d[i] = v;
+          d[i + 1] = v;
+          d[i + 2] = Math.min(255, v + 12);
+          d[i + 3] = 95 + ((Math.random() * 145) | 0);
+        }
+      }
+
+      ctx.putImageData(img, 0, 0);
+      return horrorCtx.createPattern(c, "repeat");
+    }
+
+    // 900프레임 치명타용 외곽 전용 붉은 비네팅 + 모세혈관 사전 렌더링 캔버스
+    function buildBloodOverlayCanvas(w, h) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.hypot(cx, cy);
+
+      // 1) 화면 바깥쪽 테두리에만 집중되는 진홍색 비네팅 (중앙 영역은 완전히 투명 유지)
+      const grad = ctx.createRadialGradient(cx, cy, maxR * 0.46, cx, cy, maxR);
+      grad.addColorStop(0.0, "rgba(180, 0, 12, 0.0)");
+      grad.addColorStop(0.45, "rgba(165, 6, 18, 0.16)");
+      grad.addColorStop(0.76, "rgba(135, 0, 12, 0.62)");
+      grad.addColorStop(1.0, "rgba(75, 0, 6, 0.95)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2) 화면 4면 바깥쪽에만 분포하는 짧은 분기 모세혈관 (중앙으로 과도하게 침범하지 않음)
+      let seed = 900137;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      const drawVeinBranch = (x, y, angle, length, width, depth) => {
+        if (depth > 3 || length < 6 || width < 0.3) return;
+        const steps = Math.max(4, Math.floor(length / 7));
+        const stepLen = length / steps;
+        const pts = [[x, y]];
+        let px = x;
+        let py = y;
+        let a = angle;
+
+        for (let s = 0; s < steps; s++) {
+          a += (rand() - 0.5) * 0.48;
+          px += Math.cos(a) * stepLen;
+          py += Math.sin(a) * stepLen;
+          pts.push([px, py]);
+
+          if (s > 0 && s < steps - 1 && rand() < (depth === 0 ? 0.34 : 0.22)) {
+            const side = rand() < 0.5 ? -1 : 1;
+            const branchAngle = a + side * (0.38 + rand() * 0.55);
+            drawVeinBranch(px, py, branchAngle, length * (0.40 + rand() * 0.24), width * 0.56, depth + 1);
+          }
+        }
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.strokeStyle = depth === 0 ? "rgba(205, 10, 22, 0.34)" : "rgba(190, 10, 22, 0.22)";
+        ctx.lineWidth = width * 2.2;
+        ctx.stroke();
+
+        ctx.strokeStyle = depth === 0
+          ? "rgba(105, 0, 10, 0.86)"
+          : (depth === 1 ? "rgba(138, 4, 16, 0.74)" : "rgba(168, 12, 24, 0.56)");
+        ctx.lineWidth = width;
+        ctx.stroke();
+        ctx.restore();
+
+        if (depth < 3 && rand() < 0.68) {
+          drawVeinBranch(px, py, a + (rand() - 0.5) * 0.65, length * 0.52, width * 0.60, depth + 1);
+          if (rand() < 0.45) {
+            drawVeinBranch(px, py, a - (rand() - 0.5) * 0.75, length * 0.44, width * 0.54, depth + 1);
+          }
+        }
+      };
+
+      const minDim = Math.min(w, h);
+      const rootsPerEdge = 8;
+      for (let i = 0; i < rootsPerEdge; i++) {
+        const t = (i + 0.12 + rand() * 0.76) / rootsPerEdge;
+        const tx = t * w;
+        drawVeinBranch(tx, -3, Math.atan2(cy, cx - tx) + (rand() - 0.5) * 0.45, minDim * (0.11 + rand() * 0.08), 2.1 + rand() * 1.5, 0);
+        const bx = t * w;
+        drawVeinBranch(bx, h + 3, Math.atan2(cy - h, cx - bx) + (rand() - 0.5) * 0.45, minDim * (0.11 + rand() * 0.08), 2.1 + rand() * 1.5, 0);
+        const ly = t * h;
+        drawVeinBranch(-3, ly, Math.atan2(cy - ly, cx) + (rand() - 0.5) * 0.45, minDim * (0.12 + rand() * 0.08), 2.1 + rand() * 1.5, 0);
+        const ry = t * h;
+        drawVeinBranch(w + 3, ry, Math.atan2(cy - ry, cx - w) + (rand() - 0.5) * 0.45, minDim * (0.12 + rand() * 0.08), 2.1 + rand() * 1.5, 0);
+      }
+
+      // 3) 중앙 영역을 부드럽게 지우는 타원형 페더 마스크 (화면 바깥쪽에만 혈관 남김)
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.translate(cx, cy);
+      ctx.scale(w * 0.5, h * 0.5);
+      const hole = ctx.createRadialGradient(0, 0, 0.54, 0, 0, 0.92);
+      hole.addColorStop(0.0, "rgba(0, 0, 0, 1.0)");
+      hole.addColorStop(0.55, "rgba(0, 0, 0, 0.82)");
+      hole.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+      ctx.fillStyle = hole;
+      ctx.fillRect(-1.2, -1.2, 2.4, 2.4);
+      ctx.restore();
+
+      return c;
+    }
+
+    function ensureHorrorResources() {
+      // 고해상도 캔버스(1.25x CSS 픽셀, 최대 720x1280)로 초미세 1px 입자 구현
+      const scale = 1.25;
+      const w = Math.max(320, Math.min(Math.round(window.innerWidth * scale), 720));
+      const h = Math.max(320, Math.min(Math.round(window.innerHeight * scale), 1280));
+      if (horrorFilter.width !== w || horrorFilter.height !== h || !horrorState.vignetteGrad || !horrorState.bloodOverlayCanvas) {
+        horrorFilter.width = w;
+        horrorFilter.height = h;
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.hypot(cx, cy);
+        const vig = horrorCtx.createRadialGradient(cx, cy, maxR * 0.36, cx, cy, maxR);
+        vig.addColorStop(0, "rgba(0, 0, 0, 0)");
+        vig.addColorStop(0.75, "rgba(4, 10, 16, 0.22)");
+        vig.addColorStop(1, "rgba(2, 6, 12, 0.85)");
+        horrorState.vignetteGrad = vig;
+        horrorState.bloodOverlayCanvas = buildBloodOverlayCanvas(w, h);
+      }
+
+      if (!horrorState.basePatterns) {
+        const s = horrorState.tileSize;
+        horrorState.basePatterns = [
+          buildFineNoiseTile(s, 0.42, 0.015),
+          buildFineNoiseTile(s, 0.46, 0.018),
+          buildFineNoiseTile(s, 0.40, 0.012)
+        ];
+        horrorState.burstPatterns = [
+          buildFineNoiseTile(s, 0.82, 0.045),
+          buildFineNoiseTile(s, 0.86, 0.055),
+          buildFineNoiseTile(s, 0.78, 0.040)
+        ];
+      }
+    }
+
+    function drawHorrorFilterFrame(intensity, isBurst, allowMicroTear, vignetteElapsed, hitElapsed) {
+      ensureHorrorResources();
+      const w = horrorFilter.width;
+      const h = horrorFilter.height;
+      const ctx = horrorCtx;
+      const tileSize = horrorState.tileSize;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1) 60fps 초미세 그레인 패턴 (매 프레임 랜덤 오프셋으로 GPU 고속 합성)
+      const patterns = isBurst ? horrorState.burstPatterns : horrorState.basePatterns;
+      const pat = patterns[(Math.random() * patterns.length) | 0];
+      const ox = (Math.random() * tileSize) | 0;
+      const oy = (Math.random() * tileSize) | 0;
+
+      ctx.save();
+      ctx.globalAlpha = intensity * (isBurst ? HORROR_FILTER_CFG.burstOpacity : HORROR_FILTER_CFG.baseOpacity);
+      ctx.fillStyle = pat;
+      ctx.translate(-ox, -oy);
+      ctx.fillRect(ox, oy, w, h);
+      ctx.restore();
+
+      // 2) 호흡형 공포 비네팅 (천천히 숨 쉬듯 화면 중앙 쪽으로 확장되었다 바깥쪽으로 복귀)
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = Math.hypot(cx, cy);
+      const breathPhase = (vignetteElapsed / HORROR_FILTER_CFG.vignetteBreathCycleSec) * Math.PI * 2;
+      const breath = 0.5 - 0.5 * Math.cos(breathPhase); // 0(바깥쪽) <-> 1(중앙 확장)
+      const innerRatio = HORROR_FILTER_CFG.vignetteOuterInnerRatio +
+        (HORROR_FILTER_CFG.vignetteTightInnerRatio - HORROR_FILTER_CFG.vignetteOuterInnerRatio) * breath;
+      const midRatio = innerRatio + (1.0 - innerRatio) * (0.58 - 0.14 * breath);
+
+      const vig = ctx.createRadialGradient(cx, cy, maxR * innerRatio, cx, cy, maxR);
+      vig.addColorStop(0.0, "rgba(0, 0, 0, 0)");
+      vig.addColorStop(Math.min(0.88, Math.max(0.25, midRatio)), `rgba(4, 9, 15, ${(0.32 + 0.18 * breath).toFixed(3)})`);
+      vig.addColorStop(1.0, "rgba(2, 5, 10, 0.96)");
+
+      ctx.save();
+      const vigStrength = HORROR_FILTER_CFG.vignetteAlpha * (0.88 + 0.28 * breath) * (isBurst ? 1.15 : 1.0);
+      ctx.globalAlpha = Math.min(0.86, vigStrength * intensity);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+
+      // 3) 600~900 구간에서만 극미세 1px 공간 균열선 표시 (900~960은 기본 노이즈만)
+      if (allowMicroTear && !isBurst && Math.random() < 0.24) {
+        const ly = (Math.random() * h) | 0;
+        const lx = Math.random() * w * 0.4;
+        const lw = w * (0.25 + Math.random() * 0.65);
+        ctx.fillStyle = `rgba(220, 245, 255, ${(0.18 * intensity).toFixed(3)})`;
+        ctx.fillRect(lx, ly, lw, 1);
+      }
+
+      // 4) 600~900 구간 간헐적 현실 오류(버스트)
+      if (isBurst) {
+        const sliceCount = 5 + ((Math.random() * 6) | 0);
+        for (let i = 0; i < sliceCount; i++) {
+          const sy = (Math.random() * h) | 0;
+          const sh = 1 + ((Math.random() * 2.6) | 0);
+          const sx = Math.random() < 0.45 ? 0 : Math.random() * w * 0.35;
+          const sw = sx === 0 ? w : w * (0.35 + Math.random() * 0.65);
+          const shift = (Math.random() - 0.5) * 14;
+
+          ctx.fillStyle = `rgba(45, 235, 255, ${(0.24 * intensity).toFixed(3)})`;
+          ctx.fillRect(sx + shift, sy - 1, sw, 1);
+          ctx.fillStyle = `rgba(255, 35, 75, ${(0.24 * intensity).toFixed(3)})`;
+          ctx.fillRect(sx - shift, sy + sh, sw, 1);
+          ctx.fillStyle = `rgba(240, 248, 255, ${(0.22 * intensity).toFixed(3)})`;
+          ctx.fillRect(sx, sy, sw, sh);
+        }
+
+        const speckCount = 8 + ((Math.random() * 10) | 0);
+        for (let k = 0; k < speckCount; k++) {
+          const bx = (Math.random() * w) | 0;
+          const by = (Math.random() * h) | 0;
+          const bw = 4 + ((Math.random() * 18) | 0);
+          const bh = 1 + ((Math.random() * 4) | 0);
+          const bright = Math.random() < 0.55;
+          ctx.fillStyle = bright
+            ? `rgba(210, 245, 255, ${(0.22 * intensity).toFixed(3)})`
+            : `rgba(6, 10, 16, ${(0.34 * intensity).toFixed(3)})`;
+          ctx.fillRect(bx, by, bw, bh);
+        }
+
+        if (Math.random() < 0.35) {
+          ctx.fillStyle = Math.random() < 0.7
+            ? `rgba(4, 10, 18, ${(0.14 * intensity).toFixed(3)})`
+            : `rgba(210, 235, 255, ${(0.07 * intensity).toFixed(3)})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      // 5) 900프레임 치명타 효과: 외곽 전용 붉은 비네팅 + 모세혈관 (빠른 충격 후 부드럽게 소멸)
+      if (hitElapsed >= 0 && hitElapsed <= HORROR_FILTER_CFG.hitDurationSec && horrorState.bloodOverlayCanvas) {
+        const dur = HORROR_FILTER_CFG.hitDurationSec;
+        const p = hitElapsed / dur;
+        const attack = Math.min(1, hitElapsed / 0.08);
+        // 부드러운 smoothstep 소멸 곡선 (끝까지 뚝 끊기지 않고 서서히 사라짐)
+        const fadeOut = 1 - p;
+        const smoothDecay = fadeOut * fadeOut * (3 - 2 * fadeOut);
+        const hitAlpha = Math.min(1, attack * smoothDecay) * HORROR_FILTER_CFG.hitOpacity;
+
+        if (hitAlpha > 0.005) {
+          const shake = Math.max(0, 1 - hitElapsed / 0.18) * 3.5;
+          const jx = (Math.random() - 0.5) * shake;
+          const jy = (Math.random() - 0.5) * shake;
+
+          ctx.save();
+          ctx.globalAlpha = hitAlpha;
+          ctx.drawImage(horrorState.bloodOverlayCanvas, jx, jy, w, h);
+          ctx.restore();
+        }
+      }
+    }
+
+    function updateHorrorFilter(dt) {
+      if (!HORROR_FILTER_CFG.enabled) {
+        resetHorrorFilter();
+        return;
+      }
+
+      const v = videoState.video;
+      const isPlaying = Boolean(v && !v.paused && !v.ended && !isVideoEnded);
+      if (!isPlaying) {
+        resetHorrorFilter();
+        return;
+      }
+
+      const frame = v.currentTime * HORROR_FILTER_CFG.fps;
+      if (frame < HORROR_FILTER_CFG.startFrame || frame > HORROR_FILTER_CFG.endFrame) {
+        resetHorrorFilter();
+        return;
+      }
+
+      if (!horrorState.active) {
+        horrorState.active = true;
+        horrorFilter.style.display = "block";
+        horrorState.accum = 1; // 첫 프레임 즉시 렌더
+      }
+
+      const allowBursts = frame < HORROR_FILTER_CFG.burstEndFrame;
+      if (allowBursts) {
+        // 600~900프레임: 간헐적 현실 글리치 버스트 타이머
+        if (horrorState.burstTimeLeft > 0) {
+          horrorState.burstTimeLeft -= dt;
+          if (horrorState.burstTimeLeft <= 0) {
+            horrorState.burstTimeLeft = 0;
+            if (Math.random() < 0.32) {
+              horrorState.nextBurstIn = 0.08 + Math.random() * 0.10;
+            } else {
+              const gapSpan = HORROR_FILTER_CFG.burstMaxGapSec - HORROR_FILTER_CFG.burstMinGapSec;
+              horrorState.nextBurstIn = HORROR_FILTER_CFG.burstMinGapSec + Math.random() * gapSpan;
+            }
+          }
+        } else {
+          horrorState.nextBurstIn -= dt;
+          if (horrorState.nextBurstIn <= 0) {
+            const durSpan = HORROR_FILTER_CFG.burstMaxDurSec - HORROR_FILTER_CFG.burstMinDurSec;
+            horrorState.burstTimeLeft = HORROR_FILTER_CFG.burstMinDurSec + Math.random() * durSpan;
+          }
+        }
+      } else {
+        // 900~960프레임: 간헐적 버스트 없이 기본 노이즈만 유지
+        horrorState.burstTimeLeft = 0;
+      }
+
+      const step = 1 / HORROR_FILTER_CFG.noiseFps;
+      horrorState.accum += dt;
+      if (horrorState.accum < step * 0.85) return;
+      horrorState.accum = 0;
+
+      const fade = Math.min(1, (frame - HORROR_FILTER_CFG.startFrame) / HORROR_FILTER_CFG.fadeInFrames);
+      const vignetteElapsed = Math.max(0, (frame - HORROR_FILTER_CFG.startFrame) / HORROR_FILTER_CFG.fps);
+      const hitElapsed = (frame - HORROR_FILTER_CFG.hitFrame) / HORROR_FILTER_CFG.fps;
+      drawHorrorFilterFrame(fade, allowBursts && horrorState.burstTimeLeft > 0, allowBursts, vignetteElapsed, hitElapsed);
+    }
+
+    function resetScreenDamageFilter() {
+      if (screenDamageState.active) {
+        screenDamageState.active = false;
+        screenDamageFilter.style.display = "none";
+      }
+      screenDamageState.accum = 0;
+    }
+
+    // 900프레임 시청자 화면 손상(OLED 초록·분홍 불량선 + 모서리 액정 번짐/균열) 사전 렌더링
+    function ensureScreenDamageResources() {
+      const scale = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.max(360, Math.min(Math.round(window.innerWidth * scale), 780));
+      const h = Math.max(360, Math.min(Math.round(window.innerHeight * scale), 1400));
+      if (screenDamageFilter.width === w && screenDamageFilter.height === h && screenDamageState.baseCanvas) {
+        return;
+      }
+
+      screenDamageFilter.width = w;
+      screenDamageFilter.height = h;
+
+      const base = document.createElement("canvas");
+      base.width = w;
+      base.height = h;
+      const ctx = base.getContext("2d");
+
+      // 고정 시드로 일관되고 사실적인 OLED 파손 형태 생성
+      let seed = 900909;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      // 1) 우측 상단~측면 가장자리의 액정 손상 원점 (OLED 흑점 번짐 + 미세 균열)
+      const ox = w * 0.86;
+      const oy = h * 0.16;
+
+      const inkGrad = ctx.createRadialGradient(ox, oy, 2, ox, oy, Math.min(w, h) * 0.11);
+      inkGrad.addColorStop(0.0, "rgba(6, 4, 10, 0.92)");
+      inkGrad.addColorStop(0.32, "rgba(18, 6, 22, 0.72)");
+      inkGrad.addColorStop(0.62, "rgba(255, 24, 140, 0.24)");
+      inkGrad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = inkGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 원점 주변 미세 액정 균열선
+      for (let i = 0; i < 9; i++) {
+        const ang = Math.PI * 0.45 + rand() * Math.PI * 1.15;
+        const len = Math.min(w, h) * (0.07 + rand() * 0.13);
+        let px = ox;
+        let py = oy;
+        let a = ang;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        for (let s = 0; s < 5; s++) {
+          a += (rand() - 0.5) * 0.35;
+          px += Math.cos(a) * (len / 5);
+          py += Math.sin(a) * (len / 5);
+          ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "rgba(10, 12, 16, 0.72)";
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(235, 250, 255, 0.78)";
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+
+      // 2) 깨진 스마트폰 액정 특유의 초록색(#00ff6a) / 분홍색(#ff1fa8) 세로·가로 불량선 정의
+      const lines = [
+        // 세로 풀스크린 OLED 불량선 (UI 위를 관통)
+        { vertical: true, pos: ox, width: 2.2, color: "rgba(0, 255, 110, 0.92)", glow: "rgba(0, 255, 110, 0.36)" },
+        { vertical: true, pos: ox - 3.5, width: 1.3, color: "rgba(255, 32, 168, 0.90)", glow: "rgba(255, 32, 168, 0.32)" },
+        { vertical: true, pos: ox + 5.0, width: 1.0, color: "rgba(255, 85, 195, 0.78)", glow: "rgba(255, 45, 175, 0.22)" },
+        { vertical: true, pos: w * 0.14, width: 1.4, color: "rgba(0, 255, 120, 0.72)", glow: "rgba(0, 255, 120, 0.22)" },
+        { vertical: true, pos: w * 0.14 + 2.6, width: 0.9, color: "rgba(255, 35, 160, 0.65)", glow: "rgba(255, 35, 160, 0.18)" },
+        // 가로 액정 손상선
+        { vertical: false, pos: oy, width: 1.8, color: "rgba(255, 35, 168, 0.88)", glow: "rgba(255, 35, 168, 0.30)" },
+        { vertical: false, pos: oy + 3.2, width: 1.1, color: "rgba(0, 255, 110, 0.82)", glow: "rgba(0, 255, 110, 0.24)" },
+        { vertical: false, pos: h * 0.78, width: 1.2, color: "rgba(0, 255, 120, 0.58)", glow: "rgba(0, 255, 120, 0.16)" }
+      ];
+
+      // 정적 글로우 + 코어 라인 그리기
+      lines.forEach((ln) => {
+        ctx.fillStyle = ln.glow;
+        if (ln.vertical) {
+          ctx.fillRect(ln.pos - ln.width * 2, 0, ln.width * 5, h);
+          ctx.fillStyle = ln.color;
+          ctx.fillRect(ln.pos, 0, ln.width, h);
+        } else {
+          ctx.fillRect(0, ln.pos - ln.width * 2, w, ln.width * 5);
+          ctx.fillStyle = ln.color;
+          ctx.fillRect(0, ln.pos, w, ln.width);
+        }
+      });
+
+      // 원점 근처 초록/분홍 깨진 픽셀 클러스터
+      for (let k = 0; k < 22; k++) {
+        const px = ox + (rand() - 0.5) * w * 0.16;
+        const py = oy + (rand() - 0.5) * h * 0.10;
+        const pw = 2 + rand() * 14;
+        const ph = 1 + rand() * 3;
+        ctx.fillStyle = rand() < 0.5
+          ? `rgba(0, 255, 110, ${(0.55 + rand() * 0.4).toFixed(2)})`
+          : `rgba(255, 32, 168, ${(0.55 + rand() * 0.4).toFixed(2)})`;
+        ctx.fillRect(px, py, pw, ph);
+      }
+
+      screenDamageState.baseCanvas = base;
+      screenDamageState.lines = lines;
+    }
+
+    function drawScreenDamageFrame(elapsed) {
+      ensureScreenDamageResources();
+      const w = screenDamageFilter.width;
+      const h = screenDamageFilter.height;
+      const ctx = screenDamageCtx;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 충격 직후 0.08초 만에 빠르게 나타남
+      const appear = Math.min(1, elapsed / 0.08);
+      const flicker = 0.86 + Math.random() * 0.14;
+
+      ctx.save();
+      ctx.globalAlpha = appear * flicker;
+      ctx.drawImage(screenDamageState.baseCanvas, 0, 0, w, h);
+      ctx.restore();
+
+      // 간헐적으로 깜빡이는 추가 초록/분홍 미세 픽셀 손상선
+      const extraCount = 2 + ((Math.random() * 3) | 0);
+      for (let i = 0; i < extraCount; i++) {
+        const isGreen = Math.random() < 0.5;
+        const col = isGreen ? "rgba(0, 255, 115, 0.72)" : "rgba(255, 32, 170, 0.72)";
+        ctx.fillStyle = col;
+        if (Math.random() < 0.65) {
+          // 세로 미세 깜빡임 선
+          const x = (Math.random() < 0.7 ? w * (0.82 + Math.random() * 0.12) : w * (0.08 + Math.random() * 0.14));
+          const y0 = Math.random() * h * 0.4;
+          const len = h * (0.3 + Math.random() * 0.7);
+          ctx.fillRect(x, y0, 1.2, len);
+        } else {
+          // 가로 미세 깨짐 단편
+          const y = Math.random() * h;
+          const x0 = Math.random() * w * 0.4;
+          const len = w * (0.2 + Math.random() * 0.65);
+          ctx.fillRect(x0, y, len, 1.4);
+        }
+      }
+    }
+
+    function updateScreenDamageFilter(dt) {
+      const v = videoState.video;
+      const ended = !v || isVideoEnded || v.ended;
+      if (ended) {
+        resetScreenDamageFilter();
+        return;
+      }
+
+      const frame = v.currentTime * HORROR_FILTER_CFG.fps;
+      if (frame < HORROR_FILTER_CFG.hitFrame || frame > HORROR_FILTER_CFG.endFrame) {
+        resetScreenDamageFilter();
+        return;
+      }
+
+      if (!screenDamageState.active) {
+        screenDamageState.active = true;
+        screenDamageFilter.style.display = "block";
+        screenDamageState.accum = 1; // 진입 즉시 첫 프레임 렌더
+      }
+
+      screenDamageState.accum += dt;
+      if (screenDamageState.accum < 0.04) return; // 약 25fps 자연스러운 OLED 불량선 깜빡임
+      screenDamageState.accum = 0;
+
+      const elapsed = Math.max(0, (frame - HORROR_FILTER_CFG.hitFrame) / HORROR_FILTER_CFG.fps);
+      drawScreenDamageFrame(elapsed);
+    }
+
+    // 상단 상태 및 안내 UI 표시
+    function renderStatus() {
+      const hideGuide = isGuidanceHiddenForPlayback();
+
+      status.style.display = hideGuide ? "none" : "flex";
+      testButton.style.display = hideGuide ? "none" : "inline-block";
+
+      const showGpsWarn = !hideGuide && rawAccuracy !== null && rawAccuracy >= cfg.gpsMinAccuracy;
+      gpsWarning.style.display = showGpsWarn ? "block" : "none";
+
+      if (hideGuide) return;
+
+      const info = getNearestTargetInfo();
+      if (!info) {
+        statusText.textContent = "AR 재생 위치 찾는 중...";
+        navArrowWrap.style.display = "none";
+        navDirText.style.display = "none";
+        return;
+      }
+
+      const distLabel = Math.round(info.d) + "m";
+      statusText.textContent = "AR 재생 위치까지 " + distLabel;
     }
 
 
-    // 영상
+    function createPauseOverlayTexture(w, h) {
+      const cw = 512;
+      const ch = Math.max(128, Math.round(cw * h / w));
+      const canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext("2d");
+
+      // 반투명 어두운 배경 스크림
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 중앙 원형 버튼 + 일시정지(||) 아이콘
+      const cx = cw / 2;
+      const cy = ch / 2;
+      const radius = Math.min(cw, ch) * 0.22;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(20, 20, 24, 0.72)";
+      ctx.fill();
+      ctx.lineWidth = Math.max(3, radius * 0.08);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.stroke();
+
+      const barW = radius * 0.26;
+      const barH = radius * 0.92;
+      const barGap = radius * 0.24;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      ctx.fillRect(cx - barGap / 2 - barW, cy - barH / 2, barW, barH);
+      ctx.fillRect(cx + barGap / 2, cy - barH / 2, barW, barH);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      return tex;
+    }
+
+    function drawNoSignalFrame(ctx, cw, ch) {
+      // 1) 지지직거리는 TV 스태틱 노이즈 픽셀 생성
+      const imgData = ctx.createImageData(cw, ch);
+      const buf = imgData.data;
+      for (let i = 0; i < buf.length; i += 4) {
+        const v = (Math.random() * 210) | 0;
+        buf[i] = v;
+        buf[i + 1] = v;
+        buf[i + 2] = Math.min(255, v + 12);
+        buf[i + 3] = 255;
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      // 2) 스캔라인 & 랜덤 수평 노이즈 띠
+      ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+      for (let y = 0; y < ch; y += 3) {
+        ctx.fillRect(0, y, cw, 1);
+      }
+      const bandY = Math.random() * ch;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.fillRect(0, bandY, cw, 6 + Math.random() * 14);
+
+      // 3) 중앙 어두운 배너 + 선명한 'NO SIGNAL' 문구 (미세 글리치 오프셋)
+      const boxW = cw * 0.68;
+      const boxH = ch * 0.30;
+      const bx = (cw - boxW) / 2;
+      const by = (ch - boxH) / 2;
+      ctx.fillStyle = "rgba(10, 14, 24, 0.82)";
+      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, boxW, boxH);
+
+      const fontSize = Math.round(ch * 0.16);
+      ctx.font = `bold ${fontSize}px monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const jitterX = (Math.random() - 0.5) * 2.5;
+      const jitterY = (Math.random() - 0.5) * 1.5;
+
+      ctx.fillStyle = "rgba(255, 50, 80, 0.7)";
+      ctx.fillText("NO SIGNAL", cw / 2 + jitterX - 1.5, ch / 2 + jitterY);
+      ctx.fillStyle = "rgba(60, 220, 255, 0.7)";
+      ctx.fillText("NO SIGNAL", cw / 2 + jitterX + 1.5, ch / 2 + jitterY);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText("NO SIGNAL", cw / 2 + jitterX, ch / 2 + jitterY);
+    }
+
+    function updateNoSignalAnimation(dt) {
+      if (!isVideoEnded || !videoState.noSignalCtx || !videoState.noSignalCanvas || !videoState.noSignalTexture) return;
+      videoState.noiseAccum += dt;
+      if (videoState.noiseAccum < 0.065) return; // 약 15fps TV 노이즈 깜빡임
+      videoState.noiseAccum = 0;
+      drawNoSignalFrame(
+        videoState.noSignalCtx,
+        videoState.noSignalCanvas.width,
+        videoState.noSignalCanvas.height
+      );
+      videoState.noSignalTexture.needsUpdate = true;
+    }
+
+    // 900프레임 모니터 유리 파손(거미줄 균열 + 미세 LCD 손상) 오버레이 텍스처 생성
+    function createCrackOverlayTexture(w, h) {
+      const cw = 768;
+      const ch = Math.max(256, Math.round(cw * h / w));
+      const canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext("2d");
+
+      let seed = 900777;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      // 충격 중심점 (화면 중앙에서 살짝 좌상단)
+      const ix = cw * 0.44;
+      const iy = ch * 0.46;
+      const maxR = Math.hypot(cw, ch) * 0.72;
+
+      // 1) 충격 지점 미세 LCD 흑점 & 글리치 번짐
+      const impactGrad = ctx.createRadialGradient(ix, iy, 2, ix, iy, cw * 0.085);
+      impactGrad.addColorStop(0.0, "rgba(10, 12, 18, 0.82)");
+      impactGrad.addColorStop(0.38, "rgba(25, 32, 42, 0.48)");
+      impactGrad.addColorStop(0.70, "rgba(220, 240, 255, 0.25)");
+      impactGrad.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = impactGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 2) 방사형 유리 균열선 (어두운 그림자 + 밝은 유리 굴절 하이라이트 이중 패스)
+      const rayCount = 17;
+      const rays = [];
+      for (let i = 0; i < rayCount; i++) {
+        const baseA = (i / rayCount) * Math.PI * 2 + (rand() - 0.5) * 0.22;
+        const rayLen = maxR * (0.45 + rand() * 0.60);
+        const segs = 10 + ((rand() * 6) | 0);
+        const pts = [[ix, iy]];
+        let px = ix;
+        let py = iy;
+        let a = baseA;
+        for (let s = 1; s <= segs; s++) {
+          a += (rand() - 0.5) * 0.24;
+          const step = (rayLen / segs) * (0.75 + rand() * 0.5);
+          px += Math.cos(a) * step;
+          py += Math.sin(a) * step;
+          pts.push([px, py]);
+        }
+        rays.push(pts);
+
+        const strokeCrack = (points, lineW) => {
+          ctx.beginPath();
+          ctx.moveTo(points[0][0], points[0][1]);
+          for (let p = 1; p < points.length; p++) ctx.lineTo(points[p][0], points[p][1]);
+          ctx.strokeStyle = "rgba(8, 12, 18, 0.72)";
+          ctx.lineWidth = lineW + 1.8;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(points[0][0] + 0.8, points[0][1] - 0.6);
+          for (let p = 1; p < points.length; p++) ctx.lineTo(points[p][0] + 0.8, points[p][1] - 0.6);
+          ctx.strokeStyle = "rgba(235, 248, 255, 0.92)";
+          ctx.lineWidth = lineW;
+          ctx.stroke();
+        };
+
+        strokeCrack(pts, 1.1 + rand() * 1.1);
+
+        // 중간에서 갈라지는 보조 균열
+        for (let s = 2; s < pts.length - 2; s++) {
+          if (rand() < 0.34) {
+            const [bx, by] = pts[s];
+            const ba = baseA + (rand() < 0.5 ? -1 : 1) * (0.35 + rand() * 0.55);
+            const bLen = maxR * (0.08 + rand() * 0.14);
+            const bPts = [
+              [bx, by],
+              [bx + Math.cos(ba) * bLen * 0.5, by + Math.sin(ba) * bLen * 0.5],
+              [bx + Math.cos(ba + (rand() - 0.5) * 0.35) * bLen, by + Math.sin(ba + (rand() - 0.5) * 0.35) * bLen]
+            ];
+            strokeCrack(bPts, 0.75 + rand() * 0.5);
+          }
+        }
+      }
+
+      // 3) 동심원 거미줄 연결 균열 + 반투명 깨진 유리 조각 광택
+      const rings = [2, 4, 6];
+      rings.forEach((segIdx, ri) => {
+        for (let i = 0; i < rays.length; i++) {
+          const r1 = rays[i];
+          const r2 = rays[(i + 1) % rays.length];
+          if (segIdx >= r1.length || segIdx >= r2.length) continue;
+          if (rand() < 0.18 && ri > 0) continue;
+
+          const p1 = r1[segIdx];
+          const p2 = r2[segIdx];
+
+          // 일부 조각에 은은한 유리 반사 광택 추가
+          if (ri <= 1 && rand() < 0.38) {
+            const p0 = r1[Math.max(0, segIdx - 2)];
+            ctx.beginPath();
+            ctx.moveTo(p0[0], p0[1]);
+            ctx.lineTo(p1[0], p1[1]);
+            ctx.lineTo(p2[0], p2[1]);
+            ctx.closePath();
+            ctx.fillStyle = rand() < 0.55
+              ? "rgba(220, 242, 255, 0.13)"
+              : "rgba(10, 16, 24, 0.16)";
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(p1[0], p1[1]);
+          ctx.lineTo(p2[0], p2[1]);
+          ctx.strokeStyle = "rgba(8, 12, 18, 0.62)";
+          ctx.lineWidth = 2.0 - ri * 0.3;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(p1[0] + 0.6, p1[1] - 0.6);
+          ctx.lineTo(p2[0] + 0.6, p2[1] - 0.6);
+          ctx.strokeStyle = "rgba(235, 248, 255, 0.85)";
+          ctx.lineWidth = 1.1 - ri * 0.2;
+          ctx.stroke();
+        }
+      });
+
+      // 4) 충격점 주변 미세 분쇄 하이라이트
+      for (let k = 0; k < 28; k++) {
+        const ang = rand() * Math.PI * 2;
+        const dist = rand() * cw * 0.055;
+        ctx.fillStyle = `rgba(240, 250, 255, ${(0.35 + rand() * 0.55).toFixed(2)})`;
+        ctx.fillRect(ix + Math.cos(ang) * dist, iy + Math.sin(ang) * dist, 1.5 + rand() * 2.5, 1.5 + rand() * 2.5);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.anisotropy = getTargetAnisotropy();
+      return tex;
+    }
+
+    function updateMonitorBreakEffect() {
+      if (!videoState.crackOverlay || !videoState.shakeGroup) return;
+
+      const v = videoState.video;
+      const ended = !v || isVideoEnded || v.ended;
+      if (ended) {
+        videoState.crackOverlay.visible = false;
+        videoState.shakeGroup.position.set(0, 0, 0);
+        videoState.shakeGroup.rotation.set(0, 0, 0);
+        return;
+      }
+
+      const frame = v.currentTime * HORROR_FILTER_CFG.fps;
+      const isBroken = frame >= HORROR_FILTER_CFG.hitFrame;
+      videoState.crackOverlay.visible = isBroken;
+
+      if (!isBroken) {
+        videoState.shakeGroup.position.set(0, 0, 0);
+        videoState.shakeGroup.rotation.set(0, 0, 0);
+        return;
+      }
+
+      const elapsed = Math.max(0, (frame - HORROR_FILTER_CFG.hitFrame) / HORROR_FILTER_CFG.fps);
+
+      // 900프레임 직후 0.28초 동안 모니터 충격 흔들림
+      if (elapsed < 0.28) {
+        const decay = Math.exp(-11 * elapsed);
+        videoState.shakeGroup.position.set(
+          Math.sin(elapsed * 95) * 0.08 * decay,
+          Math.cos(elapsed * 110) * 0.06 * decay,
+          -0.16 * decay
+        );
+        videoState.shakeGroup.rotation.set(
+          -0.06 * decay,
+          Math.sin(elapsed * 75) * 0.04 * decay,
+          Math.cos(elapsed * 85) * 0.03 * decay
+        );
+        if (videoState.plane) {
+          videoState.plane.updateMatrixWorld(true);
+        }
+      } else if (
+        videoState.shakeGroup.position.lengthSq() > 0 ||
+        videoState.shakeGroup.rotation.x !== 0
+      ) {
+        videoState.shakeGroup.position.set(0, 0, 0);
+        videoState.shakeGroup.rotation.set(0, 0, 0);
+        if (videoState.plane) {
+          videoState.plane.updateMatrixWorld(true);
+        }
+      }
+    }
+
+    // 영상 (기본 모던 모니터/TV 3D 오브젝트)
+    function createVideoTV(texture, w, h) {
+      const tvGroup = new THREE.Group();
+      const shakeGroup = new THREE.Group();
+      tvGroup.add(shakeGroup);
+      const u = w / 3.0; // panelWidth 기준 비례 스케일
+
+      const bezelSide = 0.09 * u;
+      const bezelTop = 0.09 * u;
+      const bezelBottom = 0.16 * u;
+      const bodyDepth = 0.16 * u;
+      const bezelDepth = 0.03 * u;
+      const backDepth = 0.07 * u;
+
+      const standH = 0.06 * u;
+      const standD = 0.55 * u;
+      const neckH = 0.28 * u;
+      const neckD = 0.16 * u;
+
+      const outerW = w + bezelSide * 2;
+      const outerH = h + bezelTop + bezelBottom;
+      const bodyBottomY = standH + neckH;
+      const bodyCenterY = bodyBottomY + outerH / 2;
+      const screenCenterY = bodyBottomY + bezelBottom + h / 2;
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x1c1f26,
+        roughness: 0.5,
+        metalness: 0.25
+      });
+      const backMat = new THREE.MeshStandardMaterial({
+        color: 0x111318,
+        roughness: 0.75,
+        metalness: 0.15
+      });
+      const standMat = new THREE.MeshStandardMaterial({
+        color: 0x2d323c,
+        roughness: 0.35,
+        metalness: 0.6
+      });
+
+      // 모니터 메인 본체
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW, outerH, bodyDepth),
+        bodyMat
+      );
+      body.position.set(0, bodyCenterY, 0);
+      shakeGroup.add(body);
+
+      // 후면 돌출 하우징
+      const backHousing = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW * 0.78, outerH * 0.72, backDepth),
+        backMat
+      );
+      backHousing.position.set(0, bodyCenterY - outerH * 0.04, -(bodyDepth / 2 + backDepth / 2));
+      shakeGroup.add(backHousing);
+
+      // 전면 입체 베젤 (상/하/좌/우 4면으로 화면을 감쌈)
+      const bezelZ = bodyDepth / 2 + bezelDepth / 2;
+
+      const topBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW, bezelTop, bezelDepth),
+        bodyMat
+      );
+      topBezel.position.set(0, bodyBottomY + bezelBottom + h + bezelTop / 2, bezelZ);
+      shakeGroup.add(topBezel);
+
+      const bottomBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW, bezelBottom, bezelDepth),
+        bodyMat
+      );
+      bottomBezel.position.set(0, bodyBottomY + bezelBottom / 2, bezelZ);
+      shakeGroup.add(bottomBezel);
+
+      const leftBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(bezelSide, h, bezelDepth),
+        bodyMat
+      );
+      leftBezel.position.set(-(w / 2 + bezelSide / 2), screenCenterY, bezelZ);
+      shakeGroup.add(leftBezel);
+
+      const rightBezel = new THREE.Mesh(
+        new THREE.BoxGeometry(bezelSide, h, bezelDepth),
+        bodyMat
+      );
+      rightBezel.position.set(w / 2 + bezelSide / 2, screenCenterY, bezelZ);
+      shakeGroup.add(rightBezel);
+
+      // 영상 화면 (전면 베젤 안쪽에 살짝 들어가게 배치)
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: texture, side: THREE.FrontSide, toneMapped: false })
+      );
+      screen.position.set(0, screenCenterY, bodyDepth / 2 + 0.004 * u);
+      shakeGroup.add(screen);
+
+      // 900프레임 깨진 유리 균열 오버레이 (화면 표면 깨짐 효과만 적용)
+      const crackTex = createCrackOverlayTexture(w, h);
+      const crackOverlay = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({
+          map: crackTex,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.FrontSide,
+          toneMapped: false
+        })
+      );
+      crackOverlay.position.set(0, screenCenterY, bodyDepth / 2 + 0.007 * u);
+      crackOverlay.visible = false;
+      shakeGroup.add(crackOverlay);
+
+      // 일시정지 화면 오버레이
+      const pauseTex = createPauseOverlayTexture(w, h);
+      const pauseOverlay = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({
+          map: pauseTex,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.FrontSide,
+          toneMapped: false
+        })
+      );
+      pauseOverlay.position.set(0, screenCenterY, bodyDepth / 2 + 0.009 * u);
+      pauseOverlay.visible = false;
+      shakeGroup.add(pauseOverlay);
+
+      // 재생 완료 시 노이즈 'NO SIGNAL' 화면 오버레이
+      const ncw = 280;
+      const nch = Math.max(96, Math.round(ncw * h / w));
+      const noSignalCanvas = document.createElement("canvas");
+      noSignalCanvas.width = ncw;
+      noSignalCanvas.height = nch;
+      const noSignalCtx = noSignalCanvas.getContext("2d");
+      drawNoSignalFrame(noSignalCtx, ncw, nch);
+      const noSignalTexture = new THREE.CanvasTexture(noSignalCanvas);
+      noSignalTexture.colorSpace = THREE.SRGBColorSpace;
+      noSignalTexture.minFilter = THREE.LinearFilter;
+      noSignalTexture.magFilter = THREE.NearestFilter;
+      noSignalTexture.generateMipmaps = false;
+
+      const noSignalOverlay = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({
+          map: noSignalTexture,
+          side: THREE.FrontSide,
+          toneMapped: false
+        })
+      );
+      noSignalOverlay.position.set(0, screenCenterY, bodyDepth / 2 + 0.011 * u);
+      noSignalOverlay.visible = false;
+      shakeGroup.add(noSignalOverlay);
+
+      // 하단 우측 전원 LED 표시등
+      const led = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055 * u, 0.022 * u, 0.008 * u),
+        new THREE.MeshBasicMaterial({ color: 0x38e56b })
+      );
+      led.position.set(
+        outerW / 2 - 0.16 * u,
+        bodyBottomY + bezelBottom / 2,
+        bodyDepth / 2 + bezelDepth + 0.004 * u
+      );
+      shakeGroup.add(led);
+
+      // 스탠드 기둥
+      const neck = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW * 0.14, neckH + 0.04 * u, neckD),
+        standMat
+      );
+      neck.position.set(0, standH + (neckH + 0.04 * u) / 2, -0.02 * u);
+      shakeGroup.add(neck);
+
+      // 스탠드 받침대 (로컬 y = 0 이 받침대 바닥)
+      const basePlate = new THREE.Mesh(
+        new THREE.BoxGeometry(outerW * 0.48, standH, standD),
+        standMat
+      );
+      basePlate.position.set(0, standH / 2, 0);
+      shakeGroup.add(basePlate);
+
+      return {
+        group: tvGroup,
+        shakeGroup,
+        screenMesh: screen,
+        crackOverlay,
+        pauseOverlay,
+        noSignalOverlay,
+        noSignalCanvas,
+        noSignalCtx,
+        noSignalTexture
+      };
+    }
+
+    function getPlayPauseIconSvg(paused) {
+      if (paused) {
+        return `<svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.5v13l11-6.5-11-6.5z"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="5" width="4.2" height="14" rx="1.2"/>
+        <rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/>
+      </svg>`;
+    }
+
+    function updatePlayPauseUI() {
+      const hasVideo = Boolean(videoState.video);
+      const ended = hasVideo && (isVideoEnded || videoState.video.ended);
+      const paused = hasVideo ? (videoState.video.paused || ended) : true;
+
+      playPauseBtn.innerHTML = getPlayPauseIconSvg(paused);
+      playPauseBtn.setAttribute("aria-label", paused ? "재생" : "일시정지");
+      topPlaybackBar.style.display = (hasVideo && !ended) ? "flex" : "none";
+      replayButton.style.display = ended ? "flex" : "none";
+
+      if (videoState.pauseOverlay) {
+        videoState.pauseOverlay.visible = hasVideo && isVideoPaused && !ended;
+      }
+      if (videoState.noSignalOverlay) {
+        videoState.noSignalOverlay.visible = ended;
+      }
+
+      renderStatus();
+    }
+
+    function syncEntryToVideoTime(e, videoTime) {
+      if (!e) return;
+      if (e.mixer) {
+        e.mixer.setTime(videoTime);
+      }
+      updateModelDeform(e, videoTime);
+    }
+
+    function seekVideoBy(offsetSec) {
+      const v = videoState.video;
+      if (!v) return;
+      const totalSec = DEFORM_CFG.totalFrames / DEFORM_CFG.fps;
+      const dur = (Number.isFinite(v.duration) && v.duration > 0) ? v.duration : totalSec;
+      const nextTime = Math.min(dur, Math.max(0, v.currentTime + offsetSec));
+
+      isVideoEnded = false;
+      v.currentTime = nextTime;
+
+      const activeEntry = active.get(videoState.id);
+      syncEntryToVideoTime(activeEntry, nextTime);
+      updateHorrorFilter(0);
+      updateMonitorBreakEffect();
+      updateScreenDamageFilter(0);
+      updatePlayPauseUI();
+    }
+
+    function replayVideo() {
+      if (!videoState.video) return;
+      isVideoEnded = false;
+      isVideoPaused = false;
+      videoState.noiseAccum = 0;
+      try {
+        videoState.video.currentTime = 0;
+      } catch (e) {}
+      const activeEntry = active.get(videoState.id);
+      syncEntryToVideoTime(activeEntry, 0);
+      resetHorrorFilter();
+      resetScreenDamageFilter();
+      updateMonitorBreakEffect();
+      ensureAudioGraph(videoState.video);
+      resumeAudioContextIfNeeded();
+      applyAudioState();
+      videoState.video.play().catch((err) => console.log("영상 다시 재생 오류:", err));
+      updatePlayPauseUI();
+    }
+
+    function updateZoomUI() {
+      const label = Number.isInteger(monitorScale)
+        ? monitorScale + "x"
+        : monitorScale.toFixed(1) + "x";
+      zoomLabel.textContent = label;
+      zoomInBtn.disabled = monitorScale >= MONITOR_MAX_SCALE - 1e-6;
+      zoomOutBtn.disabled = monitorScale <= MONITOR_MIN_SCALE + 1e-6;
+    }
+
+    function setMonitorScale(nextScale) {
+      monitorScale = Math.min(MONITOR_MAX_SCALE, Math.max(MONITOR_MIN_SCALE, Math.round(nextScale * 10) / 10));
+      active.forEach((e) => layoutPanels(e));
+      updateZoomUI();
+    }
+
+    function getSpeakerIconSvg(effectiveVol) {
+      if (effectiveVol <= 0) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+          <line x1="16" y1="9" x2="21" y2="15"/>
+          <line x1="21" y1="9" x2="16" y2="15"/>
+        </svg>`;
+      }
+      if (effectiveVol < 0.5) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+          <path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/>
+        <path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4"/>
+        <path d="M18.6 5.8a8.5 8.5 0 0 1 0 12.4"/>
+      </svg>`;
+    }
+
+    function updateVolumeUI() {
+      const effectiveVol = isMuted ? 0 : volumeLevel;
+      const pct = Math.round(effectiveVol * 100);
+      volumeFill.style.height = pct + "%";
+      volumeTrack.setAttribute("aria-valuenow", String(pct));
+      volumeMuteBtn.innerHTML = getSpeakerIconSvg(effectiveVol);
+      volumeMuteBtn.setAttribute("aria-label", effectiveVol <= 0 ? "음소거 해제" : "음소거");
+    }
+
+    function ensureAudioGraph(video) {
+      if (!video || videoState.sourceNode) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      try {
+        if (!audioCtx) audioCtx = new Ctx();
+        const source = audioCtx.createMediaElementSource(video);
+        const gain = audioCtx.createGain();
+        source.connect(gain);
+        gain.connect(audioCtx.destination);
+        videoState.sourceNode = source;
+        videoState.gainNode = gain;
+      } catch (e) {
+        console.log("오디오 그래프 초기화 건너뜀:", e);
+      }
+    }
+
+    function resumeAudioContextIfNeeded() {
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function applyAudioState() {
+      const effectiveVol = isMuted ? 0 : volumeLevel;
+      if (videoState.video) {
+        if (videoState.gainNode) {
+          videoState.video.volume = 1.0;
+          videoState.video.muted = effectiveVol <= 0;
+          videoState.gainNode.gain.value = effectiveVol;
+        } else {
+          videoState.video.muted = effectiveVol <= 0;
+          videoState.video.volume = effectiveVol;
+        }
+      }
+      updateVolumeUI();
+    }
+
+    function unlockAudioOnFirstGesture() {
+      if (pendingAudioUnlock) return;
+      pendingAudioUnlock = true;
+      const onGesture = () => {
+        pendingAudioUnlock = false;
+        if (!videoState.video || isVideoPaused) return;
+        ensureAudioGraph(videoState.video);
+        resumeAudioContextIfNeeded();
+        applyAudioState();
+        videoState.video.play().catch(() => {});
+      };
+      window.addEventListener("pointerdown", onGesture, { once: true });
+    }
+
+    function tryPlayVideo(video) {
+      if (!video || videoState.video !== video || isVideoPaused) return;
+      applyAudioState();
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // 사용자 제스처 없이 GPS로 자동 시작되어 소리 자동재생이 차단된 경우,
+          // 우선 음소거로 영상을 재생하고 첫 화면 터치 시 자동으로 소리를 켭니다.
+          if (videoState.video !== video || isVideoPaused) return;
+          video.muted = true;
+          if (videoState.gainNode) videoState.gainNode.gain.value = 0;
+          volumeFill.style.height = "0%";
+          volumeTrack.setAttribute("aria-valuenow", "0");
+          volumeMuteBtn.innerHTML = getSpeakerIconSvg(0);
+          video.play().catch((err) => console.log("영상 재생 오류:", err));
+          unlockAudioOnFirstGesture();
+        });
+      }
+    }
+
     function clearVideo() {
+      if (videoState.sourceNode) {
+        try { videoState.sourceNode.disconnect(); } catch (e) {}
+      }
+      if (videoState.gainNode) {
+        try { videoState.gainNode.disconnect(); } catch (e) {}
+      }
       if (videoState.video) {
         videoState.video.pause();
         videoState.video.removeAttribute("src");
@@ -230,34 +2340,52 @@
       }
       if (videoState.plane) {
         if (videoState.plane.parent) videoState.plane.parent.remove(videoState.plane);
-        videoState.plane.geometry.dispose();
-        videoState.plane.material.dispose();
+        disposeObject(videoState.plane);
       }
       if (videoState.texture) videoState.texture.dispose();
 
       const entry = active.get(videoState.id);
-      if (entry) entry.videoPlane = null;
+      if (entry) {
+        entry.videoPlane = null;
+        layoutPanels(entry);
+      }
 
       videoState.id = null;
       videoState.video = null;
       videoState.texture = null;
       videoState.plane = null;
-      soundButton.style.display = "none";
+      videoState.screenMesh = null;
+      videoState.shakeGroup = null;
+      videoState.crackOverlay = null;
+      videoState.pauseOverlay = null;
+      videoState.noSignalOverlay = null;
+      videoState.noSignalCanvas = null;
+      videoState.noSignalCtx = null;
+      videoState.noSignalTexture = null;
+      videoState.noiseAccum = 0;
+      videoState.sourceNode = null;
+      videoState.gainNode = null;
+      isVideoPaused = false;
+      isVideoEnded = false;
+      monitorScale = MONITOR_DEFAULT_SCALE;
+      mediaControls.style.display = "none";
+      setOffscreenGuideDir(null);
+      resetHorrorFilter();
+      resetScreenDamageFilter();
+      updatePlayPauseUI();
+      updateZoomUI();
     }
 
-    function updateSoundButton() {
-      soundButton.textContent = soundEnabled ? "소리 끄기" : "소리 켜기";
-    }
-
-    function startVideo(entry) {
+    function startVideo(entry, fromUserGesture = false) {
       if (videoState.id === entry.o.id) return;
       clearVideo();
 
       const video = document.createElement("video");
       video.crossOrigin = "anonymous";
       video.src = cfg.videoFile;
-      video.loop = true;
-      video.muted = !soundEnabled;   // 자동 재생을 위해 기본 음소거
+      video.loop = false;                        // 재생 완료 시 NO SIGNAL 및 다시 재생하기 표시
+      video.muted = isMuted || volumeLevel <= 0; // 기본 소리 켜짐 (100%)
+      video.volume = isMuted ? 0 : volumeLevel;
       video.playsInline = true;
       video.preload = "auto";
       video.setAttribute("playsinline", "");
@@ -265,60 +2393,213 @@
 
       videoState.id = entry.o.id;
       videoState.video = video;
+      isVideoPaused = false;
+      isVideoEnded = false;
+
+      video.addEventListener("play", () => {
+        if (videoState.video !== video) return;
+        isVideoEnded = false;
+        updatePlayPauseUI();
+      });
+      video.addEventListener("playing", () => {
+        if (videoState.video !== video) return;
+        isVideoEnded = false;
+        updatePlayPauseUI();
+      });
+      video.addEventListener("pause", () => {
+        if (videoState.video !== video) return;
+        updatePlayPauseUI();
+      });
+      video.addEventListener("ended", () => {
+        if (videoState.video !== video) return;
+        isVideoEnded = true;
+        isVideoPaused = true;
+        videoState.noiseAccum = 0;
+        if (videoState.noSignalCtx && videoState.noSignalCanvas && videoState.noSignalTexture) {
+          drawNoSignalFrame(
+            videoState.noSignalCtx,
+            videoState.noSignalCanvas.width,
+            videoState.noSignalCanvas.height
+          );
+          videoState.noSignalTexture.needsUpdate = true;
+        }
+        updateMonitorBreakEffect();
+        resetScreenDamageFilter();
+        updatePlayPauseUI();
+      });
+
+      mediaControls.style.display = "flex";
+      updateVolumeUI();
+      updatePlayPauseUI();
+      updateZoomUI();
+
+      if (fromUserGesture) {
+        ensureAudioGraph(video);
+        resumeAudioContextIfNeeded();
+      }
 
       video.addEventListener("loadedmetadata", () => {
-        if (videoState.video !== video) return;           
+        if (videoState.video !== video) return;
         if (!video.videoWidth || !video.videoHeight) {
           entry.fail.video = true;
           clearVideo();
+          renderStatus();
           return;
         }
 
         const texture = new THREE.VideoTexture(video);
         texture.colorSpace = THREE.SRGBColorSpace;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.generateMipmaps = false;
+        texture.anisotropy = getTargetAnisotropy();
 
         const w = cfg.panelWidth;
         const h = w * video.videoHeight / video.videoWidth;
 
-        const plane = new THREE.Mesh(
-          new THREE.PlaneGeometry(w, h),
-          new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide })
-        );
+        const tv = createVideoTV(texture, w, h);
 
-        entry.videoPlane = plane;
+        entry.videoPlane = tv.group;
         entry.videoH = h;
-        entry.panels.add(plane);
+        entry.panels.add(tv.group);
         layoutPanels(entry);
 
         videoState.texture = texture;
-        videoState.plane = plane;
+        videoState.plane = tv.group;
+        videoState.screenMesh = tv.screenMesh;
+        videoState.shakeGroup = tv.shakeGroup;
+        videoState.crackOverlay = tv.crackOverlay;
+        videoState.pauseOverlay = tv.pauseOverlay;
+        videoState.noSignalOverlay = tv.noSignalOverlay;
+        videoState.noSignalCanvas = tv.noSignalCanvas;
+        videoState.noSignalCtx = tv.noSignalCtx;
+        videoState.noSignalTexture = tv.noSignalTexture;
 
-        soundButton.style.display = "block";
-        updateSoundButton();
-
-        video.play().catch((error) => {
-          console.log("영상 재생 오류:", error);
-        });
+        updateMonitorBreakEffect();
+        updatePlayPauseUI();
+        tryPlayVideo(video);
       });
 
       video.addEventListener("error", () => {
         if (videoState.video !== video) return;
         entry.fail.video = true;      // 영상 없음: 건너뜀
         clearVideo();
+        renderStatus();
       });
 
       video.load();
+      if (fromUserGesture) {
+        tryPlayVideo(video);
+      }
     }
 
-    soundButton.addEventListener("click", async () => {
-      if (!videoState.video) return;
-      soundEnabled = !soundEnabled;
-      videoState.video.muted = !soundEnabled;
-      updateSoundButton();
-      try { await videoState.video.play(); } catch (e) { console.log("영상 재생 오류:", e); }
+    function setVolumeFromPointer(clientY) {
+      const rect = volumeTrack.getBoundingClientRect();
+      if (!rect.height) return;
+      const ratio = Math.min(1, Math.max(0, (rect.bottom - clientY) / rect.height));
+      volumeLevel = ratio;
+      if (ratio <= 0.005) {
+        volumeLevel = 0;
+        isMuted = true;
+      } else {
+        lastNonZeroVolume = ratio;
+        isMuted = false;
+      }
+      if (videoState.video) {
+        ensureAudioGraph(videoState.video);
+        resumeAudioContextIfNeeded();
+      }
+      applyAudioState();
+      if (videoState.video && videoState.video.paused && !isVideoPaused) {
+        videoState.video.play().catch(() => {});
+      }
+    }
+
+    let draggingVolume = false;
+    volumeTrack.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      draggingVolume = true;
+      if (volumeTrack.setPointerCapture) {
+        try { volumeTrack.setPointerCapture(ev.pointerId); } catch (e) {}
+      }
+      setVolumeFromPointer(ev.clientY);
     });
 
-    function updateVideoTarget() {
+    volumeTrack.addEventListener("pointermove", (ev) => {
+      if (!draggingVolume) return;
+      ev.preventDefault();
+      setVolumeFromPointer(ev.clientY);
+    });
+
+    const stopVolumeDrag = (ev) => {
+      if (!draggingVolume) return;
+      draggingVolume = false;
+      if (volumeTrack.releasePointerCapture) {
+        try { volumeTrack.releasePointerCapture(ev.pointerId); } catch (e) {}
+      }
+    };
+    volumeTrack.addEventListener("pointerup", stopVolumeDrag);
+    volumeTrack.addEventListener("pointercancel", stopVolumeDrag);
+
+    volumeMuteBtn.addEventListener("click", () => {
+      if (isMuted || volumeLevel <= 0) {
+        isMuted = false;
+        if (volumeLevel <= 0) volumeLevel = lastNonZeroVolume || 1.0;
+      } else {
+        isMuted = true;
+      }
+      if (videoState.video) {
+        ensureAudioGraph(videoState.video);
+        resumeAudioContextIfNeeded();
+      }
+      applyAudioState();
+      if (videoState.video && videoState.video.paused && !isVideoPaused) {
+        videoState.video.play().catch(() => {});
+      }
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (!videoState.video) return;
+      if (isVideoEnded || videoState.video.ended) {
+        replayVideo();
+        return;
+      }
+      if (videoState.video.paused) {
+        isVideoPaused = false;
+        ensureAudioGraph(videoState.video);
+        resumeAudioContextIfNeeded();
+        applyAudioState();
+        videoState.video.play().catch((err) => console.log("영상 재생 오류:", err));
+      } else {
+        isVideoPaused = true;
+        videoState.video.pause();
+      }
+      updatePlayPauseUI();
+    });
+
+    seekBackBtn.addEventListener("click", () => seekVideoBy(-5));
+    seekForwardBtn.addEventListener("click", () => seekVideoBy(5));
+    replayButton.addEventListener("click", replayVideo);
+
+    zoomInBtn.addEventListener("click", () => {
+      setMonitorScale(monitorScale + MONITOR_SCALE_STEP);
+    });
+
+    zoomOutBtn.addEventListener("click", () => {
+      setMonitorScale(monitorScale - MONITOR_SCALE_STEP);
+    });
+
+    updateVolumeUI();
+    updatePlayPauseUI();
+    updateZoomUI();
+
+    function updateVideoTarget(fromUserGesture = false) {
+      const testEntry = active.get(TEST_OBJECT_ID);
+      if (testEntry && !testEntry.fail.video) {
+        startVideo(testEntry, fromUserGesture);
+        return;
+      }
+
       let best = null;
       active.forEach((e) => {
         if (e.o.d <= cfg.videoRadius && !e.fail.video && (!best || e.o.d < best.o.d)) best = e;
@@ -327,48 +2608,254 @@
       const cur = videoState.id !== null ? active.get(videoState.id) : null;
 
       if (cur && cur.o.d <= cfg.videoRadius + 5 && !cur.fail.video) {
-        if (best && best !== cur && best.o.d < cur.o.d - 3) startVideo(best);
+        if (best && best !== cur && best.o.d < cur.o.d - 3) startVideo(best, fromUserGesture);
         return;
       }
 
-      if (best) startVideo(best);
+      if (best) startVideo(best, fromUserGesture);
       else clearVideo();
     }
 
 
     function layoutPanels(e) {
       const base = e.o.lift;
-      const x = e.hasModel ? cfg.panelOffset : 0;
+      const gap = 0.5;
+      const monitorBaseOuterW = cfg.panelWidth * 1.06; // 화면 가로 + 좌우 베젤
+      const monitorHalfW = (monitorBaseOuterW * monitorScale) / 2;
 
-      if (e.imagePlane) {
-        e.imagePlane.position.set(x, base + e.imgH / 2, 0);
+      let monitorX = 0;
+      if (e.hasModel && e.videoPlane) {
+        // 1배일 때는 우측(panelOffset)에 배치하고, 3배 확대 시 시야 중앙 쪽으로 자연스럽게 이동
+        const t = (monitorScale - MONITOR_MIN_SCALE) / (MONITOR_MAX_SCALE - MONITOR_MIN_SCALE);
+        monitorX = cfg.panelOffset * (1 - t);
+      } else if (e.hasModel) {
+        monitorX = cfg.panelOffset;
       }
+
       if (e.videoPlane) {
-        const below = e.imgH ? e.imgH + cfg.panelGap : 0;
-        e.videoPlane.position.set(x, base + below + e.videoH / 2, 0);
+        e.videoPlane.scale.setScalar(monitorScale);
+        e.videoPlane.position.set(monitorX, base, 0);
+      }
+
+      if (e.modelFit) {
+        const modelHalfW = e.modelHalfW || 1.9;
+        // 3D 모델이 모니터 좌측 바깥으로 자동 이격되어 영상을 가리지 않음
+        const modelX = e.videoPlane
+          ? (monitorX - monitorHalfW - gap - modelHalfW)
+          : 0;
+        e.modelFit.position.set(modelX, base, 0);
       }
     }
 
-    function addEntry(o) {
-      const root = new THREE.Group();      
-      const content = new THREE.Group();   
+    // GLB 모델에 커스텀 버텍스 셰이더 Bulge(바디 숨쉬기) + Bend(헤드 시청자 방향 휨) 적용
+    function attachGuitarDeformShader(model, fit) {
+      const bassRoot = model.getObjectByName("bass_white") || model;
+      bassRoot.updateWorldMatrix(true, true);
+      const rootInv = new THREE.Matrix4().copy(bassRoot.matrixWorld).invert();
+
+      // panels +Z(시청자 방향)를 모델 로컬 좌표계로 변환
+      const bendDir = new THREE.Vector3(0, 0, 1)
+        .applyQuaternion(fit.quaternion.clone().invert())
+        .normalize();
+
+      const sharedUniforms = {
+        uBulgeStrength: { value: 0.0 },
+        uBendAngle: { value: 0.0 },
+        uBodyCenter: { value: DEFORM_CFG.bodyCenter.clone() },
+        uBodyHalfH: { value: DEFORM_CFG.bodyHalfH },
+        uBendStartY: { value: DEFORM_CFG.bendStartY },
+        uBendLength: { value: DEFORM_CFG.bendLength },
+        uBendDir: { value: bendDir }
+      };
+
+      const patchMaterial = (origMat, toRoot, fromRoot) => {
+        if (!origMat || typeof origMat.clone !== "function") return origMat;
+        const mat = origMat.clone();
+        mat.customProgramCacheKey = () => "guitar-bulge-bend-v1";
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uBulgeStrength = sharedUniforms.uBulgeStrength;
+          shader.uniforms.uBendAngle = sharedUniforms.uBendAngle;
+          shader.uniforms.uBodyCenter = sharedUniforms.uBodyCenter;
+          shader.uniforms.uBodyHalfH = sharedUniforms.uBodyHalfH;
+          shader.uniforms.uBendStartY = sharedUniforms.uBendStartY;
+          shader.uniforms.uBendLength = sharedUniforms.uBendLength;
+          shader.uniforms.uBendDir = sharedUniforms.uBendDir;
+          shader.uniforms.uToRoot = { value: toRoot };
+          shader.uniforms.uFromRoot = { value: fromRoot };
+
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              "#include <common>",
+              `#include <common>
+              uniform float uBulgeStrength;
+              uniform float uBendAngle;
+              uniform vec3 uBodyCenter;
+              uniform float uBodyHalfH;
+              uniform float uBendStartY;
+              uniform float uBendLength;
+              uniform vec3 uBendDir;
+              uniform mat4 uToRoot;
+              uniform mat4 uFromRoot;`
+            )
+            .replace(
+              "#include <begin_vertex>",
+              `#include <begin_vertex>
+              if (abs(uBulgeStrength) > 0.0001 || abs(uBendAngle) > 0.0001) {
+                vec3 gp = (uToRoot * vec4(transformed, 1.0)).xyz;
+
+                // 1) 기타 바디 Bulge (숨 쉬듯 XZ 방향으로 부드럽게 팽창/수축)
+                if (abs(uBulgeStrength) > 0.0001) {
+                  float bodyT = (gp.y - uBodyCenter.y) / uBodyHalfH;
+                  if (abs(bodyT) < 1.0) {
+                    float falloff = 1.0 - bodyT * bodyT;
+                    falloff = falloff * falloff;
+                    float scaleXZ = 1.0 + uBulgeStrength * falloff;
+                    gp.x = uBodyCenter.x + (gp.x - uBodyCenter.x) * scaleXZ;
+                    gp.z = uBodyCenter.z + (gp.z - uBodyCenter.z) * scaleXZ;
+                  }
+                }
+
+                // 2) 기타 넥/헤드 Bend (시청자 방향 uBendDir 쪽으로 원호 형태로 휘어짐)
+                if (abs(uBendAngle) > 0.0001) {
+                  float h = gp.y - uBendStartY;
+                  if (h > 0.0) {
+                    vec3 d = normalize(vec3(uBendDir.x, 0.0, uBendDir.z));
+                    vec3 horiz = vec3(gp.x - uBodyCenter.x, 0.0, gp.z - uBodyCenter.z);
+                    float proj = dot(horiz, d);
+                    vec3 perp = horiz - d * proj;
+
+                    float radius = uBendLength / uBendAngle;
+                    float r = radius - proj;
+                    float newY;
+                    float newProj;
+
+                    if (h <= uBendLength) {
+                      float theta = uBendAngle * (h / uBendLength);
+                      newY = uBendStartY + sin(theta) * r;
+                      newProj = radius - cos(theta) * r;
+                    } else {
+                      float extra = h - uBendLength;
+                      newY = uBendStartY + sin(uBendAngle) * r + cos(uBendAngle) * extra;
+                      newProj = radius - cos(uBendAngle) * r + sin(uBendAngle) * extra;
+                    }
+
+                    gp = vec3(uBodyCenter.x, newY, uBodyCenter.z) + perp + d * newProj;
+                  }
+                }
+
+                transformed = (uFromRoot * vec4(gp, 1.0)).xyz;
+              }`
+            );
+        };
+        mat.needsUpdate = true;
+        return mat;
+      };
+
+      bassRoot.traverse((child) => {
+        if (!child.isMesh || !child.material) return;
+        const toRoot = new THREE.Matrix4().multiplyMatrices(rootInv, child.matrixWorld);
+        const fromRoot = new THREE.Matrix4().copy(toRoot).invert();
+        if (Array.isArray(child.material)) {
+          child.material = child.material.map((m) => patchMaterial(m, toRoot, fromRoot));
+        } else {
+          child.material = patchMaterial(child.material, toRoot, fromRoot);
+        }
+        child.frustumCulled = false;
+      });
+
+      return sharedUniforms;
+    }
+
+    function updateModelDeform(e, overrideTimeSec = null) {
+      if (!e.deformUniforms) return;
+
+      const totalSec = DEFORM_CFG.totalFrames / DEFORM_CFG.fps;
+      let rawSec;
+      if (overrideTimeSec !== null) {
+        rawSec = overrideTimeSec;
+      } else if (videoState.video && videoState.id === e.o.id) {
+        rawSec = videoState.video.currentTime;
+      } else if (e.animAction) {
+        rawSec = e.animAction.time;
+      } else {
+        rawSec = performance.now() * 0.001;
+      }
+      const tSec = ((rawSec % totalSec) + totalSec) % totalSec;
+      const frame = tSec * DEFORM_CFG.fps;
+
+      // 600~900프레임: 바디 부분이 1초에 1번(1Hz) 숨을 쉬듯 Bulge
+      let bulge = 0.0;
+      if (frame >= DEFORM_CFG.startFrame && frame <= DEFORM_CFG.endFrame) {
+        const localSec = (frame - DEFORM_CFG.startFrame) / DEFORM_CFG.fps;
+        const breath = 0.5 - 0.5 * Math.cos(localSec * Math.PI * 2.0);
+        bulge = breath * DEFORM_CFG.bulgeMax;
+      }
+
+      // 600~900프레임: 헤드 부분이 시청자를 향해 천천히 Bend (900~960프레임: 루프 전 부드럽게 복귀)
+      let bend = 0.0;
+      if (frame >= DEFORM_CFG.startFrame && frame <= DEFORM_CFG.endFrame) {
+        const p = (frame - DEFORM_CFG.startFrame) / (DEFORM_CFG.endFrame - DEFORM_CFG.startFrame);
+        const ease = p * p * (3 - 2 * p);
+        bend = ease * DEFORM_CFG.bendMaxAngle;
+      } else if (frame > DEFORM_CFG.endFrame && frame <= DEFORM_CFG.totalFrames) {
+        const q = 1 - (frame - DEFORM_CFG.endFrame) / (DEFORM_CFG.totalFrames - DEFORM_CFG.endFrame);
+        const ease = q * q * (3 - 2 * q);
+        bend = ease * DEFORM_CFG.bendMaxAngle;
+      }
+
+      e.deformUniforms.uBulgeStrength.value = bulge;
+      e.deformUniforms.uBendAngle.value = bend;
+    }
+
+    function addEntry(o, testMode = false) {
+      const root = new THREE.Group();
+      const content = new THREE.Group();
       content.position.y = -cfg.eyeHeight;
       root.add(content);
 
-      const panels = new THREE.Group();   
+      const panels = new THREE.Group();
       content.add(panels);
 
       const entry = {
         o, root, content, panels,
-        imagePlane: null, imgH: 0,
+        modelFit: null, modelHalfW: 0,
         videoPlane: null, videoH: 0,
-        hasModel: false,                   
+        hasModel: false,
+        panelYawInit: false,
+        testMode,
+        mixer: null,
+        animAction: null,
+        deformUniforms: null,
         disposed: false,
-        fail: { model: false, image: false, video: false }
+        fail: { model: false, video: false }
       };
 
+      if (testMode) {
+        const cam = arCamera || (app && app.camera);
+        if (!cam || !testAnchor) {
+          status.style.display = "flex";
+          statusText.textContent = "AR 카메라 준비 후 다시 눌러 주세요";
+          return false;
+        }
 
-      locar.add(root, o.lng, o.lat, 0);
+        cam.getWorldPosition(camWorld);
+        cam.getWorldDirection(camForward);
+        camForward.y = 0;
+        if (camForward.lengthSq() < 1e-4) {
+          camForward.set(0, 0, -1);
+        } else {
+          camForward.normalize();
+        }
+
+        testAnchor.position.copy(camWorld);
+        root.position.copy(camForward).multiplyScalar(cfg.testDistance);
+        testAnchor.add(root);
+
+        o.d = cfg.testDistance;
+      } else {
+        locar.add(root, o.lng, o.lat, 0);
+      }
+
       active.set(o.id, entry);
 
       // 3D 모델
@@ -387,50 +2874,50 @@
           const maxDimension = Math.max(size.x, size.y, size.z);
           if (!Number.isFinite(maxDimension) || maxDimension <= 0) {
             entry.fail.model = true;
+            renderStatus();
             return;
           }
 
           model.position.set(-center.x, -box.min.y, -center.z);
 
+          const scale = o.modelSize / maxDimension;
           const fit = new THREE.Group();
-          fit.scale.setScalar(o.modelSize / maxDimension);
+          fit.scale.setScalar(scale);
           fit.position.y = o.lift;
-          
-          fit.rotation.y = THREE.MathUtils.degToRad(90);
-          
-          fit.add(model);
-          content.add(fit);
+          fit.rotation.y = 0;
 
+          fit.add(model);
+          panels.add(fit);
+
+          // 커스텀 셰이더 Bulge / Bend 디포머 연결 (기존 coordination 애니메이션 전 기본 포즈 기준)
+          entry.deformUniforms = attachGuitarDeformShader(model, fit);
+          applyTextureSharpness(fit);
+
+          // GLB 내장 애니메이션(coordination) 자동 무한 반복 재생
+          if (gltf.animations && gltf.animations.length > 0) {
+            entry.mixer = new THREE.AnimationMixer(model);
+            gltf.animations.forEach((clip, idx) => {
+              const action = entry.mixer.clipAction(clip);
+              action.setLoop(THREE.LoopRepeat, Infinity);
+              action.play();
+              if (idx === 0) entry.animAction = action;
+            });
+          }
+
+          entry.modelFit = fit;
+          entry.modelHalfW = (size.x * scale * (1 + DEFORM_CFG.bulgeMax)) / 2;
           entry.hasModel = true;
           layoutPanels(entry);
+          renderStatus();
         },
         undefined,
-        () => { entry.fail.model = true; }
+        () => {
+          entry.fail.model = true;
+          renderStatus();
+        }
       );
 
-      // 이미지 패널
-      textureLoader.load(
-        cfg.imageFile,
-        (texture) => {
-          if (entry.disposed) { texture.dispose(); return; }
-
-          texture.colorSpace = THREE.SRGBColorSpace;
-          const w = cfg.panelWidth;
-          const h = w * texture.image.height / texture.image.width;
-
-          const plane = new THREE.Mesh(
-            new THREE.PlaneGeometry(w, h),
-            new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide })
-          );
-
-          entry.imagePlane = plane;
-          entry.imgH = h;
-          panels.add(plane);
-          layoutPanels(entry);
-        },
-        undefined,
-        () => { entry.fail.image = true; }
-      );
+      return true;
     }
 
     function removeEntry(id) {
@@ -440,9 +2927,57 @@
       e.disposed = true;
       if (videoState.id === id) clearVideo();
 
-      app.scene.remove(e.root);
+      if (e.mixer) {
+        e.mixer.stopAllAction();
+        e.mixer = null;
+      }
+      e.animAction = null;
+      e.deformUniforms = null;
+
+      if (e.root.parent) e.root.parent.remove(e.root);
       disposeObject(e.root);
       active.delete(id);
+    }
+
+    function openFallbackModal() {
+      if (!started || !app) {
+        status.style.display = "flex";
+        statusText.textContent = "AR 카메라가 준비된 뒤 눌러 주세요";
+        return;
+      }
+      const info = getNearestTargetInfo();
+      const distText = info ? (Math.round(info.d) + "m") : "확인 중";
+      fallbackMessage.textContent = info
+        ? `이 곳에서 AR을 재생할까요?\n(AR 위치까지 ${distText} 남았어요)`
+        : "이 곳에서 AR을 재생할까요?\n(현재 GPS 위치를 확인 중이에요)";
+      fallbackModal.style.display = "flex";
+    }
+
+    function closeFallbackModal() {
+      fallbackModal.style.display = "none";
+    }
+
+    function startHerePlayback() {
+      closeFallbackModal();
+      if (!started || !app) return;
+
+      if (active.has(TEST_OBJECT_ID)) {
+        removeEntry(TEST_OBJECT_ID);
+      }
+
+      const testObject = {
+        id: TEST_OBJECT_ID,
+        lat: user ? user.lat : (rawUser ? rawUser.lat : OBJECT_LAT),
+        lng: user ? user.lng : (rawUser ? rawUser.lng : OBJECT_LNG),
+        lift: cfg.lift,
+        modelSize: cfg.modelSize,
+        d: cfg.testDistance
+      };
+
+      if (addEntry(testObject, true)) {
+        updateVideoTarget(true);
+        renderStatus();
+      }
     }
 
     function refresh() {
@@ -486,7 +3021,8 @@
 
       starting = true;
 
-      status.textContent = "카메라 권한 확인 중...";
+      status.style.display = "flex";
+      statusText.textContent = "카메라 권한 확인 중...";
       startButton.style.display = "none";
 
       try {
@@ -499,6 +3035,7 @@
 
         app = new LocAR.App({
           cameraOptions: { hFov: 80, near: 0.1, far: 1000 },
+          rendererOptions: { alpha: true, antialias: true, powerPreference: "high-performance" },
           gpsOptions: {
             gpsMinAccuracy: cfg.gpsMinAccuracy,
             gpsMinDistance: cfg.gpsMinDistance
@@ -512,16 +3049,126 @@
         directionalLight.position.set(1, 2, 3);
         app.scene.add(directionalLight);
 
-        // 이미지/영상이 사용자 쪽을 바라보게 회전
+        // 테스트 오브젝트용 기준 그룹 (카메라 위치만 추적해 GPS 갱신 시에도 전방 5m 유지)
+        testAnchor = new THREE.Group();
+        app.scene.add(testAnchor);
+
+        // 네비게이션 단계용 바닥 면 AR 방향 안내
+        const floorNav = createFloorNavGuide();
+        floorNavGroup = floorNav.group;
+        floorNavChevrons = floorNav.chevrons;
+        testAnchor.add(floorNavGroup);
+
+        // GLB 애니메이션 갱신 + 카메라 회전/위치 60fps 부드러운 보간 + 모니터 시선 추적
         app.scene.onBeforeRender = (renderer, scene, camera) => {
+          const delta = Math.min(animationClock.getDelta(), 0.05);
+          arCamera = camera;
+
+          if (arRenderer !== renderer) {
+            arRenderer = renderer;
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            requestAnimationFrame(() => syncRendererResolution(renderer));
+            active.forEach((e) => applyTextureSharpness(e.root));
+          }
+
+          // iOS 방향 센서(나침반/자이로) 계단 튐 및 GPS 점프를 매 프레임 부드럽게 보간
+          rawCamQuat.copy(camera.quaternion);
+          rawCamPos.copy(camera.position);
+          camSavedForRestore = true;
+
+          if (!camSmoothInit) {
+            smoothedCamQuat.copy(rawCamQuat);
+            smoothedCamPos.copy(rawCamPos);
+            camSmoothInit = true;
+          } else {
+            const angleDiff = smoothedCamQuat.angleTo(rawCamQuat);
+            // 미세한 움직임·센서 계단은 부드럽게(10), 빠른 회전은 지연 없이 즉각 추종(최대 28)
+            const speedT = Math.min(1, angleDiff / 0.25);
+            const rotLambda = 10 + speedT * 18;
+            smoothedCamQuat.slerp(rawCamQuat, 1 - Math.exp(-rotLambda * delta));
+
+            const posDistSq = smoothedCamPos.distanceToSquared(rawCamPos);
+            if (posDistSq > 400) {
+              // 초기 GPS 고정 등 20m 초과 급격한 좌표 이동은 즉시 반영
+              smoothedCamPos.copy(rawCamPos);
+            } else if (posDistSq > 1e-8) {
+              smoothedCamPos.lerp(rawCamPos, 1 - Math.exp(-8 * delta));
+            }
+          }
+
+          camera.quaternion.copy(smoothedCamQuat);
+          camera.position.copy(smoothedCamPos);
+          camera.updateMatrixWorld(true);
+          camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+
           camera.getWorldPosition(camWorld);
+          if (testAnchor && testAnchor.position.distanceToSquared(camWorld) > 1e-8) {
+            testAnchor.position.copy(camWorld);
+            testAnchor.updateMatrixWorld(true);
+          }
+
+          updateNoSignalAnimation(delta);
+          updateHorrorFilter(delta);
+          updateMonitorBreakEffect();
+          updateScreenDamageFilter(delta);
+
           active.forEach((e) => {
+            const linkedToVideo = Boolean(videoState.video && videoState.id === e.o.id);
+            if (linkedToVideo) {
+              // 모델 애니메이션(coordination + Bulge/Bend)을 영상 currentTime에 1:1 동기화
+              const vt = videoState.video.currentTime;
+              if (e.mixer) {
+                e.mixer.setTime(vt);
+              }
+              updateModelDeform(e, vt);
+            } else {
+              if (e.mixer) {
+                e.mixer.update(delta);
+              }
+              updateModelDeform(e);
+            }
             e.root.getWorldPosition(objWorld);
-            e.panels.rotation.y = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
+            const targetYaw = Math.atan2(camWorld.x - objWorld.x, camWorld.z - objWorld.z);
+            if (!e.panelYawInit) {
+              e.panels.rotation.y = targetYaw;
+              e.panelYawInit = true;
+              e.panels.updateMatrixWorld(true);
+            } else {
+              const nextYaw = dampAngle(e.panels.rotation.y, targetYaw, 12, delta);
+              if (Math.abs(nextYaw - e.panels.rotation.y) > 1e-5) {
+                e.panels.rotation.y = nextYaw;
+                e.panels.updateMatrixWorld(true);
+              }
+            }
           });
+
+          updateOffscreenGuide(camera);
+          updateNavArrow(camera);
+          updateFloorNavGuide(delta);
+        };
+
+        // 렌더링 직후 카메라 원본 값 복원 (LocAR 내부 센서 제어와 충돌 방지)
+        app.scene.onAfterRender = (renderer, scene, camera) => {
+          if (!camSavedForRestore) return;
+          camSavedForRestore = false;
+          camera.quaternion.copy(rawCamQuat);
+          camera.position.copy(rawCamPos);
+          camera.updateMatrixWorld(true);
         };
 
         locar = await app.start();
+
+        // LocAR 방향 센서에 미세 회전 무시 임계값(데드존)이 있다면 0으로 해제
+        if (app.deviceOrientationControls && "orientationChangeThreshold" in app.deviceOrientationControls) {
+          app.deviceOrientationControls.orientationChangeThreshold = 0;
+        }
+
+        if (app.renderer) {
+          arRenderer = app.renderer;
+          app.renderer.outputColorSpace = THREE.SRGBColorSpace;
+          syncRendererResolution(app.renderer);
+        }
+        window.addEventListener("resize", () => syncRendererResolution(arRenderer));
 
         locar.on("gpsupdate", (ev) => {
           const c = ev.position.coords;
@@ -530,14 +3177,23 @@
         });
 
         locar.on("gpserror", (e) => {
-          status.textContent = "위치 오류: " + (e.message || e.code);
+          status.style.display = "flex";
+          statusText.textContent = "위치 오류: " + (e.message || e.code);
         });
 
         await locar.startGps();
 
-        // 필터 전 GPS 오차 (LocAR 는 기준을 통과한 값만 알려주므로 따로 받음)
+        // 필터 전 GPS 위치/오차 (거리·방향 안내 및 30m 이상 오차 경고 표시용)
         navigator.geolocation.watchPosition(
-          (pos) => { rawAccuracy = pos.coords.accuracy; renderStatus(); },
+          (pos) => {
+            rawUser = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              acc: pos.coords.accuracy
+            };
+            rawAccuracy = pos.coords.accuracy;
+            renderStatus();
+          },
           () => {},
           { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }
         );
@@ -553,7 +3209,8 @@
 
         starting = false;
 
-        status.textContent = (error && (error.message || error.code)) || "카메라를 시작할 수 없습니다";
+        status.style.display = "flex";
+        statusText.textContent = (error && (error.message || error.code)) || "카메라를 시작할 수 없습니다";
         startButton.style.display = "block";
 
       }
@@ -565,6 +3222,14 @@
     // 실패했을 때 다시 시작
     startButton.addEventListener("click", () => location.reload());
 
+
+    // 위치를 찾을 수 없어요 버튼 (확인 창 후 현재 위치 전방 5m에서 AR 재생)
+    testButton.addEventListener("click", openFallbackModal);
+    fallbackCancelBtn.addEventListener("click", closeFallbackModal);
+    fallbackConfirmBtn.addEventListener("click", startHerePlayback);
+    fallbackModal.addEventListener("click", (ev) => {
+      if (ev.target === fallbackModal) closeFallbackModal();
+    });
 
     // 초기화
     document.getElementById("reset").addEventListener("click", () => location.reload());
